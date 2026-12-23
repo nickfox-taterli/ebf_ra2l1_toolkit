@@ -134,7 +134,7 @@ func (b board) capabilities(ctx context.Context) (any, error) {
 			"Trigger":       []string{"rising", "falling", "high", "low", "match"},
 			"TimeoutMS":     []int{1, 10000},
 			"ADCThreshold":  []int{0, 4095},
-			"Decoders":      []string{"uart", "i2c", "spi"},
+			"Decoders":      decoders,
 			"Parameters": []string{
 				"Pin", "Pins", "Hz", "Samples", "ReferenceMV", "Trigger", "TriggerPin",
 				"Threshold", "PreTrigger", "TimeoutMS", "Levels", "Analyze", "Decode",

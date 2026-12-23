@@ -182,6 +182,27 @@ func decodeBus(a labArgs, bits []string, rate int) object {
 			emit(i, at(9), txt, bad)
 			i = at(9)
 		}
+	case "nec":
+		if rate < 5000 {
+			result["Warning"] = "NEC 至少需要 5 kS/s"
+		} else {
+			values = decodeNEC(bits[0], rate)
+			if len(values) == 0 && float64(n)/float64(rate) < .068 {
+				result["Warning"] = "NEC 整帧约需 68 ms，试试 16 kS/s、2048 点"
+			}
+		}
+	case "dht11", "dht22":
+		if rate < 80000 {
+			result["Warning"] = "DHT 至少需要 80 kS/s，建议 100 kS/s"
+		} else {
+			values = decodeDHT(bits[0], rate, a.Decode)
+		}
+	case "ps2":
+		if rate < 80000 {
+			result["Warning"] = "PS/2 至少需要 80 kS/s，建议 100 kS/s 或更高"
+		} else {
+			values = decodePS2(bits[0], bits[1], rate)
+		}
 	case "i2c":
 		// 引脚顺序为 SCL, SDA. 起始或重复起始后第一组按 7 位地址解码.
 		active, address := false, false
@@ -252,17 +273,22 @@ func decodeBus(a labArgs, bits []string, rate int) object {
 	return result
 }
 
+var decoders = []string{"uart", "i2c", "spi", "ps2", "nec", "dht11", "dht22"}
+
 func (a labArgs) validateDecode() error {
 	switch a.Decode {
-	case "", "uart":
+	case "", "uart", "nec", "dht11", "dht22":
 		return nil
-	case "spi", "i2c":
-		if len(a.Pins) < 2 || a.Mode > 3 {
-			return errors.New("请按协议选择时钟和数据线，SPI 模式 0 到 3")
+	case "spi", "i2c", "ps2":
+		if len(a.Pins) < 2 {
+			return errors.New("请依次选择时钟线和数据线")
+		}
+		if a.Decode == "spi" && a.Mode > 3 {
+			return errors.New("SPI 模式为 0 到 3")
 		}
 		return nil
 	}
-	return errors.New("解码支持 uart、i2c、spi")
+	return errors.New("解码支持 " + strings.Join(decoders, "、"))
 }
 
 // 时间只在导出时转成 ns, 避免用取整后的单步时间累加引入漂移.
