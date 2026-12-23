@@ -107,6 +107,28 @@ function draw() {
         return top + h * (0.5 - (v - scales[k].center) / (8 * scales[k].scale));
     }
     if (digital) {
+        // 顶部留给协议标记. 只画当前视口内的部分, 放大后再补上放得下的文字.
+        for (const item of frame.decoded?.Symbols || []) {
+            if (item.End < start || item.Start > start + span) continue;
+            const x = Math.max(left, xAt(item.Start));
+            const end = Math.min(left + w, xAt(item.End + 1));
+            const size = Math.max(1, end - x - 1);
+            const tint = item.Error ? mark : colors[1];
+            ctx.fillStyle = tint;
+            ctx.fillRect(x, 25, size, 2);
+            if (size < 12) continue;
+            ctx.globalAlpha = 0.12;
+            ctx.fillRect(x, 5, size, 20);
+            ctx.globalAlpha = 1;
+            // 几个字节挤在一屏时, 键码和发送字节可以省掉前缀.
+            const first = item.Text.split(" · ", 1)[0];
+            const compact = first.replace(/^(PS\/2|TX|站号) /, "").split(" ", 1)[0];
+            for (const title of [item.Text, first, compact]) {
+                if (ctx.measureText(title).width + 6 > size) continue;
+                label(title, x + size / 2, 15, tint);
+                break;
+            }
+        }
         rows.forEach((r, k) =>
             label(r.Pin, left - 6, yAt(k, 0.5), colors[k % colors.length], "right"),
         );

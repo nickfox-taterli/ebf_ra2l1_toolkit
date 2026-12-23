@@ -150,9 +150,7 @@ async function readWindow(step = 0) {
         Session: item.Session,
         Start: Math.round(num("seekTime") * item.Hz),
         Samples: num("readCount"),
-        Decode: val("decode"),
-        Mode: num("mode"),
-        Baud: num("baud"),
+        ...decodeOptions(),
     };
     loadingPage = new AbortController();
     note();
@@ -163,7 +161,7 @@ async function readWindow(step = 0) {
         const data = await boardAPI("lab/logicRead", a, loadingPage.signal);
         showFrame(
             data,
-            { Pins: data.Channels.map((r) => r.Pin), Samples: data.Samples },
+            { ...a, Pins: data.Channels.map((r) => r.Pin), Samples: data.Samples },
             performance.now() - start,
             false,
         );

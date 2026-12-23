@@ -243,7 +243,18 @@ main.studio {
     overflow: auto;
 }
 #symbols button {
-    font: 13px var(--mono);
+    font: 13px/1.5 var(--mono);
+    height: auto;
+    min-height: 33px;
+    padding-block: 5px;
+    white-space: normal;
+    text-align: left;
+}
+#decoder .pair {
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+}
+#decodeHint {
+    color: var(--danger);
 }
 #symbols .bad {
     color: var(--danger);

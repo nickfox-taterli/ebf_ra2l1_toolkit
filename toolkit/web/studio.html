@@ -320,21 +320,31 @@
                             </div>
                         </div>
                     </section>
-                    <section class="digital">
+                    <section class="digital" id="decoder">
                         <h3>协议解码</h3>
                         <div class="pair">
                             <label
                                 >协议<select id="decode">
                                     <option value="">关闭</option>
-                                    <option value="uart">UART 8N1</option>
+                                    <option value="uart">UART</option>
+                                    <option value="modbus">Modbus RTU</option>
                                     <option value="i2c">I²C</option>
                                     <option value="spi">SPI</option>
+                                    <option value="ps2">PS/2 键鼠</option>
+                                    <option value="nec">NEC 红外</option>
+                                    <option value="dht11">DHT11</option>
+                                    <option value="dht22">DHT22</option>
                                 </select></label
                             >
-                            <label id="uartArgs"
-                                >波特率<input id="baud" type="number" min="0" value="0"
-                            /></label>
-                            <label id="spiArgs"
+                            <label id="formatArgs" hidden
+                                >串口格式<select id="uartFormat">
+                                    <option>8N1</option>
+                                    <option>8E1</option>
+                                    <option>8O1</option>
+                                    <option>8N2</option>
+                                </select></label
+                            >
+                            <label id="spiArgs" hidden
                                 >模式<select id="mode">
                                     <option>0</option>
                                     <option>1</option>
@@ -343,7 +353,12 @@
                                 </select></label
                             >
                         </div>
+                        <label id="uartArgs" hidden
+                            >波特率 · 0 自动估计<input id="baud" type="number" min="0" value="0"
+                        /></label>
                         <small id="wiring"></small>
+                        <button id="applyRate" hidden></button>
+                        <small id="decodeHint" hidden></small>
                     </section>
                     <small id="shortHelp"
                         >运行时逐帧采集，帧间有传输间隔。配置自动保存在本机，重新打开不会自行启动。</small

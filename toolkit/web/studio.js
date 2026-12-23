@@ -33,6 +33,7 @@ const settings = [
     "decode",
     "mode",
     "baud",
+    "uartFormat",
     "persist",
     "shade",
     "cursors",
@@ -182,21 +183,70 @@ function buildLanes(source = val("source")) {
         !available.some((p) => !locked(p) && !names.includes(p.Name));
     plan();
 }
+function decodeOptions() {
+    const Decode = val("decode");
+    if (Decode === "uart" || Decode === "modbus")
+        return { Decode, Baud: num("baud"), UARTFormat: val("uartFormat") };
+    if (Decode === "spi") return { Decode, Mode: num("mode") };
+    return { Decode };
+}
+
+function planDecoder(maxRate) {
+    const { Decode, Baud } = decodeOptions();
+    const serial = Baud !== undefined;
+    $("uartArgs").hidden = $("formatArgs").hidden = !serial;
+    $("spiArgs").hidden = Decode !== "spi";
+    const dht = "C1 接 DATA，建议用上升沿触发，抓主机释放总线后的响应。";
+    text(
+        "wiring",
+        {
+            uart: "C1 接 RX。自动估计需要至少一个单比特脉冲。",
+            modbus: "C1 接收发器的逻辑侧 RX，不能直连 A/B。按空闲间隔分帧，检查 CRC。",
+            spi: "C1 SCK，C2 MOSI，可选 C3 MISO、C4 低有效 CS。8 位 MSB 优先。",
+            i2c: "C1 SCL，C2 SDA。7 位地址。",
+            ps2: "C1 接 CLK，C2 接 DATA。仅解码键鼠发往主机的数据，注意转换到 3.3 V。",
+            nec: "C1 接红外接收头的解调输出，低有效。建议下降沿触发。",
+            dht11: dht,
+            dht22: dht,
+        }[Decode] || "按添加顺序分配协议线。采集后也可以选协议，直接解码当前波形。",
+    );
+
+    // 仅在主动套用时改下一帧的采样设置, 不动触发和已经保持的波形.
+    const fast = ["ps2", "dht11", "dht22"].includes(Decode);
+    let hz = 0;
+    if (serial) hz = Math.min(maxRate, 8 * (Baud || 9600));
+    if (Decode === "nec") hz = 16000;
+    if (fast) hz = 100000;
+    const apply = $("applyRate");
+    apply.hidden = archiveMode || !hz || hz < 100 || (serial && Baud * 4 > maxRate);
+    apply.disabled = running;
+    apply.dataset.hz = hz;
+    apply.textContent = "套用 " + hz.toLocaleString() + " S/s · 2048 点";
+
+    let hint = "";
+    if (archiveMode) {
+        if (fast) hint = "长记录最高 5 kS/s，解码此协议请用短帧采集。";
+        else if (Decode === "nec") hint = "NEC 长记录请选 5 kS/s。";
+        else if (serial) hint = "长记录最高 5 kS/s，建议选 1200 baud 或更低。";
+    } else if (fast && num("rate") < 80000) {
+        hint = "采样率偏低，请至少选 80 kS/s。";
+    } else if (Decode === "nec") {
+        const after = val("trigger") ? 1 - num("pre") / 100 : 1;
+        if (num("rate") < 5000) hint = "采样率偏低，请至少选 5 kS/s。";
+        else if ((num("count") * after) / num("rate") < 0.068)
+            hint = "整帧约需 68 ms。可降低采样率、增加点数或减少预触发。";
+    } else if (serial && Baud * 4 > num("rate")) {
+        hint = "每位至少需要 4 点，当前最多 " + Math.floor(num("rate") / 4) + " baud。";
+    }
+    $("decodeHint").hidden = !hint;
+    text("decodeHint", hint);
+}
+
 function plan() {
     const trigger = val("trigger");
     $("triggerOptions").hidden = !trigger;
     $("match").hidden = trigger !== "match";
     $("source").disabled = running || !trigger || trigger === "match";
-    $("uartArgs").hidden = val("decode") !== "uart";
-    $("spiArgs").hidden = val("decode") !== "spi";
-    text(
-        "wiring",
-        {
-            uart: "C1 接 RX。波特率填 0 时按最短完整脉冲估算。",
-            spi: "C1 SCK，C2 MOSI，可选 C3 MISO、C4 低有效 CS。8 位 MSB 优先。",
-            i2c: "C1 SCL，C2 SDA。7 位地址。",
-        }[val("decode")] || "按添加顺序分配协议线，建议每位至少采 8 点。",
-    );
     const lanes = Math.max(1, config.length);
     const maxRate = digital ? (trigger ? 100000 : 200000) : Math.floor(100000 / lanes);
     const maxCount = digital ? 2048 : Math.floor(2048 / lanes);
@@ -209,6 +259,7 @@ function plan() {
             Math.max(100, Math.round(num("count") / (10 * num("division")))),
         );
     if (num("rate") > maxRate) $("rate").value = maxRate;
+    if (digital) planDecoder(maxRate);
     text(
         "plan",
         "每路上限 " +
@@ -253,9 +304,7 @@ function request(auto) {
         if (a.ReferenceMV < 1800 || a.ReferenceMV > 5500)
             throw Error("请填写 1800 到 5500 mV 的参考电压");
     } else {
-        a.Decode = val("decode");
-        a.Baud = num("baud");
-        a.Mode = num("mode");
+        Object.assign(a, decodeOptions());
     }
     if (!auto && val("trigger")) {
         a.Trigger = val("trigger");
@@ -326,6 +375,36 @@ function showSymbols(symbols) {
     }
     if (symbols.length > 200) box.append(make("small", "仅显示前 200 条"));
 }
+// 切换协议只重新解释这一帧. 读入另一帧或连续切换几次时, 丢弃迟到的结果.
+let decodeSequence = 0;
+async function refreshDecode() {
+    if (!frame || !digital) return;
+    const current = frame;
+    const id = ++decodeSequence;
+    const options = decodeOptions();
+    if (!options.Decode) {
+        frame.decoded = null;
+    } else {
+        frame.decoded = { Warning: "正在解码…" };
+        decoded();
+        draw();
+        let data;
+        try {
+            data = await boardAPI("lab/decode", {
+                ...options,
+                Hz: current.hz,
+                Bits: current.rows.slice(0, 4).map((r) => r.Bits),
+            });
+        } catch (e) {
+            data = { Warning: e.message };
+        }
+        if (current !== frame || id !== decodeSequence) return;
+        frame.decoded = data;
+    }
+    decoded();
+    draw();
+}
+
 function decoded() {
     if (!frame) return;
     const data = frame.decoded;
@@ -334,8 +413,7 @@ function decoded() {
         data?.Warning ||
             (data
                 ? (data.Baud ? (data.Estimated ? "估计 " : "") + data.Baud + " baud · " : "") +
-                  (data.Symbols || []).length +
-                  " 条"
+                  (data.Symbols?.length ? data.Symbols.length + " 条" : "未找到完整数据")
                 : "未开启解码"),
     );
     showSymbols(data?.Symbols || []);
@@ -437,7 +515,9 @@ function showFrame(data, a, elapsed, auto) {
             $("pulsePin"),
             val("pulsePin"),
         );
-        decoded();
+        // 在途的采集与回读仍按发起时的选项返回.
+        if (Object.entries(decodeOptions()).some(([k, v]) => a[k] !== v)) refreshDecode();
+        else decoded();
     }
     draw();
 }
@@ -592,6 +672,7 @@ function init() {
         }
         input.onchange = () => {
             plan();
+            if (["decode", "mode", "baud", "uartFormat"].includes(id)) refreshDecode();
             if (id === "division") fit();
             if (id === "persist") historyFrames = [];
             draw();
@@ -648,6 +729,14 @@ function init() {
     for (const id of ["cursorA", "cursorB"]) $(id).oninput = draw;
     $("search").onclick = search;
     $("showDecoded").onclick = decoded;
+    $("applyRate").onclick = () => {
+        $("adaptive").checked = false;
+        $("division").value = "0";
+        $("count").value = 2048;
+        $("rate").value = $("applyRate").dataset.hz;
+        plan();
+        fit();
+    };
     $("csv").onclick = () => exportData(false);
     $("vcd").onclick = () => exportData(true);
     if (archiveMode) setupArchive();
