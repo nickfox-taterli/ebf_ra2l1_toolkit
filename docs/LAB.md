@@ -68,10 +68,32 @@ HTTP POST 路径为 `/api/lab/操作名`. `capabilities` 汇总排针、堆、�
 | Levels | match 按 Pins 顺序写 0、1 或 X, X 跳过该位, 至少选择一位. 按当前电平匹配, 无需先出现边沿 |
 | PreTrigger、TimeoutMS | PreTrigger 是触发前保留的每路点数, 小于 Samples. 攒够这些点以后等待 1 到 10000 ms, 默认 1000 ms. TriggerIndex 从 0 开始, 值等于 PreTrigger |
 | Analyze | ADC 传 true 时增加 Measurements 和 Spectrum. StepHz 是每格谱线的频差, PeakHz 为主峰频率 |
-| Decode、Baud、Mode | 数字解码放在 Decoded.Symbols, Start、End 是帧内样本序号. uart 用 C1, 8N1, Baud 为 0 时按最短完整脉冲估计, 缺单比特脉冲时请手填. i2c 按 SCL、SDA, 7 位地址. spi 按 SCK、MOSI、可选 MISO 和低有效 CS, 模式 0 到 3, 8 位 MSB 优先 |
+| Decode、Baud、UARTFormat、Mode | [协议解码](#协议解码)结果在 Decoded.Symbols. Start、End 是窗口内从 0 开始的样本序号, 含两端. Text 是读数, Error 标记错误. 采样率不足等提示见 Decoded.Warning |
 | VCD | 传 true 时数字结果增加 VCD 文本, 时间单位 ns. 两种仪器的网页都能导出时域 CSV |
 
-建议每个码元至少采 8 点. 在 200 kS/s 下应优先接低速测试信号. 日常 115200 串口请使用 TTL 工具直接接收. 解码只处理已抓到的一帧, 不跨传输间隔拼接.
+### 协议解码
+
+在逻辑分析仪右侧选「协议解码」. C1、C2 按采集时添加引脚的顺序分配, 信号用 3.3 V 逻辑并共地. 波形顶部按时间标出数据, 红色表示错误. 点「协议与脉冲」里的结果会放大对应区间并定位两个游标. 保持波形后换协议、波特率、串口格式或 SPI 模式, 可以直接重解码当前窗口. 「套用」将下次采集设为按钮上的采样率和 2048 点, 关闭按时基自动选采样率并恢复全幅, 保留触发设置.
+
+| 协议和 Decode | 接线和参数 | 采集建议与读数 |
+| --- | --- | --- |
+| UART `uart` | C1 接 RX, 默认 8N1 | 9600 baud 可用 76.8 kS/s. 每字节显示 HEX, 检查校验位和停止位 |
+| [Modbus RTU](https://www.modbus.org/file/secure/modbusoverseriallegacy.pdf#page=13) `modbus` | C1 接收发器逻辑侧 RX, 不可直接接 RS-485 A/B | 串口设置同 UART. 按空闲间隔分帧, 显示十进制站号、十六进制功能码和数据或异常码, 检查 CRC. 截在窗口两端的报文可能报 CRC 错 |
+| I²C `i2c` | C1 SCL, C2 SDA | 慢速时钟, 7 位地址、读写方向、ACK/NACK |
+| SPI `spi` | C1 SCK, C2 MOSI, 可选 C3 MISO 和 C4 低有效 CS | 慢速时钟, Mode 为 0 到 3, 8 位 MSB 优先 |
+| [PS/2](https://digilent.com/reference/_media/pmod%3Apmod%3ApmodPS2_rm.pdf#page=3) `ps2` | C1 CLK, C2 DATA, 5 V 设备先转换电平 | 建议 100 kS/s, 最低 80 kS/s. 读键鼠发往主机的字节, 检查奇校验和停止位 |
+| [NEC 红外](https://docs.mosiwi.com/en/latest/various_resources/nec/nec.html) `nec` | C1 接红外接收头的低有效解调输出 | 建议 16 kS/s、2048 点、下降沿触发、预触发 25%. 标准帧约 68 ms, 提高采样率会缩短窗口. 支持扩展地址、命令反码检查和重复码. 长记录选 5 kS/s |
+| DHT11 `dht11`、[DHT22](https://www.makerguides.com/wp-content/uploads/2019/02/DHT22-AM2302-Datasheet.pdf#page=6) `dht22` | C1 接 DATA, 按型号选择, 由外部主机发起读取 | 建议 100 kS/s, 最低 80 kS/s. 上升沿触发抓主机释放总线后的响应, 校验 40 位数据, 显示湿度和温度 |
+
+UART 和 Modbus 的 `UARTFormat` 可选 `8N1`、`8N2`、`8E1`、`8O1`. `Baud` 为 0 时按最短完整脉冲估计, 缺单比特脉冲时请手填. 每位至少采 4 点, 建议 8 点. 日常 115200 串口请使用 TTL 工具直接接收. 解码只处理已抓到的一帧, 不跨传输间隔拼接.
+
+```sh
+r=toolkit/bin/ra2l1
+$r lab scope '{"Pins":["P100"],"Hz":76800,"Samples":2048,"Decode":"modbus","Baud":9600,"UARTFormat":"8E1"}'
+$r lab scope '{"Pins":["P100"],"Hz":16000,"Samples":2048,"Decode":"nec","Trigger":"falling","PreTrigger":512,"TimeoutMS":3000}'
+```
+
+`lab decode` 或 `POST /api/lab/decode` 只在主机上重解码. 传入实际 `Hz`、`Decode` 和按通道顺序排列的 `Bits` 字符串数组, 其余解码参数同 `scope`. 取前 1 到 4 路, 每路 1 到 16384 点, 等长且只含 0 和 1. 直接返回解码对象, 读结果用 `Symbols`.
 
 ## 低速逻辑长记录
 

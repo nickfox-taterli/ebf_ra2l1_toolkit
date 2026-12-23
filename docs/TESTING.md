@@ -41,7 +41,7 @@ toolkit/bin/ra2l1 log status
 | `(cd toolkit && RA2L1_WIFI=1 go test -count=1 -run TestLiveWiFi)` | 发现已联网的板子, 检查网页并发和空闲释放 |
 | `(cd toolkit && RA2L1_MEMORY_LIVE=uart go test -count=1 -run TestLiveMemory)` | 清空任务和队列, 反复启停 CAN 与 485, 检查内存归还. WiFi 可把 `uart` 改为 `auto` |
 | `python3 -B tools/uart_smoke.py` | 复位并核对板上镜像和本机 `build/app.bin`, 测试串口帧. `--upgrade` 会改写暂存区和 APP, `--debug` 才需要 SWD、Debug 固件、OpenOCD 和 GDB |
-| `python3 -B tools/wave_check.py` | J11-1 到 J11-4 保持悬空, 自发自采 UART、I²C、SPI 时序并验证 VCD, 支持 `--wifi` |
+| `python3 -B tools/wave_check.py` | J11-1 到 J11-4 保持悬空, 自发自采 UART、I²C、SPI 四种模式、Modbus RTU、PS/2、NEC 和 DHT11/22 时序, 验证解码值、样本范围与 VCD, 支持 `--wifi` |
 | `python3 -B tools/lab_smoke.py --pwm-group` | 同时驱动 P100 到 P107、P115、P303、P304、P608. 先断开这些脚的外部接线 |
 
 ## 回环与外部总线
