@@ -47,7 +47,7 @@ type labArgs struct {
 	Points                            uint32
 	Values                            []uint16
 	Pin, Drive, Pattern               string
-	Pins                              []string
+	Pins, Bits                        []string
 	LED, BeepMS, Code                 *uint16
 	BeepHold                          bool
 	Hz                                uint32
@@ -284,7 +284,7 @@ func (a labArgs) request(op string) (byte, []byte, error) {
 		}
 		return 0x56, le.AppendUint16(le.AppendUint32([]byte{pin}, a.Hz), a.Duty), nil
 	case "scope":
-		if err := a.validateDecode(); err != nil {
+		if err := a.validateDecode(len(a.Pins)); err != nil {
 			return 0, nil, err
 		}
 		codes, e := ports(a.Pins...)
@@ -701,6 +701,9 @@ func measure(name string, v []byte, rate int) object {
 }
 
 func (b board) lab(ctx context.Context, op string, a labArgs) (any, error) {
+	if op == "decode" {
+		return a.decodeWindow()
+	}
 	if op == "logicList" {
 		return b.logicList(ctx, a.Before, a.Session)
 	}

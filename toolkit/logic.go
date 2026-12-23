@@ -173,7 +173,7 @@ func (b board) logicRead(ctx context.Context, a labArgs) (object, error) {
 		return nil, errors.New("请选择逻辑采集的会话")
 	}
 	a.Pins = header.Pins
-	if e := a.validateDecode(); e != nil {
+	if e := a.validateDecode(len(a.Pins)); e != nil {
 		return nil, e
 	}
 	pos := a.Start

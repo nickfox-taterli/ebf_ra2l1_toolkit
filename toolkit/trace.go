@@ -138,13 +138,13 @@ func (b board) capabilities(ctx context.Context) (any, error) {
 			"Parameters": []string{
 				"Pin", "Pins", "Hz", "Samples", "ReferenceMV", "Trigger", "TriggerPin",
 				"Threshold", "PreTrigger", "TimeoutMS", "Levels", "Analyze", "Decode",
-				"Baud", "UARTFormat", "Mode", "VCD", "Drive", "Pattern",
+				"Baud", "UARTFormat", "Mode", "VCD", "Drive", "Pattern", "Bits",
 			},
 		},
 		"Operations": []string{
 			"capabilities", "resources", "board", "temperature", "adc", "adcCapture",
 			"logicRecord", "logicStatus", "logicStop", "logicList", "logicRead",
-			"adcRecord", "adcStatus", "adcStop", "scope", "dac", "dacOff", "wave",
+			"adcRecord", "adcStatus", "adcStop", "scope", "decode", "dac", "dacOff", "wave",
 			"waveStatus", "waveStop", "pwm", "pwmList", "pwmGroup", "pwmOff",
 			"pattern", "patternStop", "patternStatus", "meter", "meterStop", "meterStatus",
 			"scan", "i2c", "i2cSlave", "i2cSlaveStatus", "i2cSlaveStop", "regWrite", "regRead",

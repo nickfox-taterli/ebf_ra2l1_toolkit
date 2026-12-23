@@ -221,7 +221,7 @@ func decodeBus(a labArgs, bits []string, rate int) object {
 
 var decoders = []string{"uart", "i2c", "spi", "modbus", "ps2", "nec", "dht11", "dht22"}
 
-func (a labArgs) validateDecode() error {
+func (a labArgs) validateDecode(lanes int) error {
 	switch a.Decode {
 	case "", "nec", "dht11", "dht22":
 		return nil
@@ -232,7 +232,7 @@ func (a labArgs) validateDecode() error {
 		}
 		return errors.New("串口格式支持 8N1、8N2、8E1、8O1")
 	case "spi", "i2c", "ps2":
-		if len(a.Pins) < 2 {
+		if lanes < 2 {
 			return errors.New("请依次选择时钟线和数据线")
 		}
 		if a.Decode == "spi" && a.Mode > 3 {
@@ -241,6 +241,24 @@ func (a labArgs) validateDecode() error {
 		return nil
 	}
 	return errors.New("解码支持 " + strings.Join(decoders, "、"))
+}
+
+// 改协议时复用浏览器里保持的原始波形, 不重新抓取, 也不再读 Flash.
+// 现有协议最多用到 SPI 的前四路. 样本索引仍是相对于原窗口的闭区间.
+func (a labArgs) decodeWindow() (object, error) {
+	if a.Decode == "" || a.Hz == 0 || a.Hz > 200000 || len(a.Bits) < 1 || len(a.Bits) > 4 {
+		return nil, errors.New("请指定 Decode、实际采样率 Hz 和 1 到 4 路 Bits")
+	}
+	if err := a.validateDecode(len(a.Bits)); err != nil {
+		return nil, err
+	}
+	n := len(a.Bits[0])
+	for _, line := range a.Bits {
+		if n < 1 || n > 16384 || len(line) != n || strings.Trim(line, "01") != "" {
+			return nil, errors.New("Bits 每路要有相同的点数，只接受 1 到 16384 个 0 或 1")
+		}
+	}
+	return decodeBus(a, a.Bits, int(a.Hz)), nil
 }
 
 // 时间只在导出时转成 ns, 避免用取整后的单步时间累加引入漂移.

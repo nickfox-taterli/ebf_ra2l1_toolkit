@@ -29,7 +29,7 @@ func TestUARTFormats(t *testing.T) {
 			t.Fatal(tc, got)
 		}
 	}
-	if err := (labArgs{Decode: "modbus", UARTFormat: "7E1"}).validateDecode(); err == nil {
+	if err := (labArgs{Decode: "modbus", UARTFormat: "7E1"}).validateDecode(1); err == nil {
 		t.Fatal("不支持的格式")
 	}
 }

@@ -46,3 +46,28 @@ func TestTriggerParams(t *testing.T) {
 		}
 	}
 }
+
+func TestDecodeWindow(t *testing.T) {
+	line := ""
+	for _, b := range "111010100101111" {
+		line += strings.Repeat(string(b), 10)
+	}
+	a := labArgs{Decode: "uart", Hz: 96000, Bits: []string{line}}
+	got, err := a.decodeWindow()
+	if err != nil || got["Baud"] != 9600 || len(got["Symbols"].([]symbol)) != 1 {
+		t.Fatal(got, err)
+	}
+	for _, bad := range []labArgs{
+		{Decode: "spi", Hz: 1000, Bits: []string{"01"}},
+		{Decode: "i2c", Hz: 1000, Bits: []string{"01", "0"}},
+		{Decode: "nec", Hz: 1000, Bits: []string{"0x1"}},
+		{Decode: "uart", Hz: 1000, Bits: []string{""}},
+		{Decode: "ps2", Hz: 1000},
+		{Decode: "uart", Bits: []string{"01"}},
+		{Decode: "uart", Hz: 1000, Bits: []string{strings.Repeat("1", 16385)}},
+	} {
+		if _, err := bad.decodeWindow(); err == nil {
+			t.Fatal("接受了错误的波形参数", bad.Decode)
+		}
+	}
+}

@@ -91,7 +91,7 @@ func TestPS2(t *testing.T) {
 		!strings.Contains(got[1].Text, "奇校验错误 停止位错误") {
 		t.Fatal(got)
 	}
-	if err := (labArgs{Pins: []string{"P100"}, Decode: "ps2"}).validateDecode(); err == nil {
+	if err := (labArgs{Decode: "ps2"}).validateDecode(1); err == nil {
 		t.Fatal("PS/2 缺数据线")
 	}
 }
