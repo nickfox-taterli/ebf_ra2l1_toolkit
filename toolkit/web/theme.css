@@ -1,0 +1,94 @@
+:root {
+    --field: #0f1620;
+    --accent: #8ac8ff;
+    --danger: #ff968b;
+    --on-primary: #092239;
+    --soft: #202b3b;
+    --radius: 12px;
+}
+:root[data-theme="light"],
+:root[data-theme="light"] body.tool {
+    color-scheme: light;
+    --bg: #eef3f8;
+    --panel: #fff;
+    --sub: #4c6178;
+    --fg: #152b41;
+    --line: #cedbe6;
+    --field: #f6f9fc;
+    --soft: #e8f0f8;
+    --sky: #0768b4;
+    --accent: #0768b4;
+    --mint: #00785c;
+    --danger: #b52936;
+    --on-primary: #fff;
+    --hairline: #b3c9db;
+    --muted: #536981;
+    --positive: #e0f6ed;
+    --negative: #ffebec;
+    --hint: #e0effe;
+    --warn: #975807;
+    --hover: #175489;
+    --light-fg: var(--fg);
+    --light-sky: var(--sky);
+    --light-mint: var(--mint);
+    --light-danger: var(--danger);
+    --light-warn: var(--warn);
+    --light-on-primary: var(--on-primary);
+    --light-muted: var(--muted);
+    --light-hairline: var(--hairline);
+    --light-positive: var(--positive);
+    --light-negative: var(--negative);
+    --light-hint: var(--hint);
+    --light-field: var(--field);
+    --light-soft: var(--soft);
+    --light-hover: var(--hover);
+}
+header #theme {
+    width: auto;
+    min-width: 84px;
+    padding: 0 6px;
+    font-size: 13px;
+}
+:root[data-theme="light"] button.primary {
+    background: #096ab4;
+    color: white;
+    border-color: #096ab4;
+}
+:root[data-theme="light"] button.primary:hover:not(:disabled) {
+    background: #135888;
+}
+:root[data-theme="light"] button:disabled {
+    opacity: 0.55;
+}
+:root[data-theme="light"] input::placeholder,
+:root[data-theme="light"] textarea::placeholder {
+    color: #6c7b8c;
+}
+:root[data-theme="light"] header img {
+    filter: brightness(0.76);
+}
+:root[data-theme="light"] .lab canvas {
+    border-radius: 7px;
+}
+:root[data-theme="light"] .error {
+    color: var(--danger);
+}
+:root.embedded header,
+:root.embedded nav.sections {
+    display: none;
+}
+:root.embedded main.wrap {
+    margin-top: 12px;
+}
+@media (max-width: 1370px) {
+    header .wrap {
+        flex-wrap: wrap;
+    }
+    header nav.pages {
+        gap: 16px;
+    }
+}
+
+.wiring a {
+    color: var(--sky);
+}

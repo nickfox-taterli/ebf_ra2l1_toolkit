@@ -1,0 +1,119 @@
+main.desk {
+    display: block;
+    margin: 18px auto 30px;
+}
+.desk h2 {
+    font-size: 21px;
+    margin: 0;
+}
+#layoutLabel {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    white-space: nowrap;
+}
+#status,
+.desk small,
+.desk p {
+    color: var(--sub);
+    font-size: 13px;
+}
+#panes,
+.resourceGrid,
+#summary {
+    display: grid;
+    gap: 14px;
+    margin-top: 16px;
+}
+#panes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    height: max(78vh, 640px);
+    grid-auto-rows: minmax(0, 1fr);
+}
+#panes[data-layout="1"] {
+    grid-template-columns: minmax(0, 1fr);
+}
+#panes[data-layout="3"] article:first-child {
+    grid-row: span 2;
+}
+#panes article,
+.resourceGrid section,
+#summary > div {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--panel);
+    overflow: hidden;
+    min-width: 0;
+}
+#panes article {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+}
+#panes article > .row {
+    padding: 7px 10px;
+    gap: 8px;
+}
+#panes select {
+    width: auto;
+    max-width: 60%;
+}
+#panes a,
+.desk a {
+    color: var(--sky);
+    text-decoration: none;
+}
+#panes iframe {
+    border: 0;
+    background: var(--bg);
+    height: 100%;
+    width: 100%;
+}
+#panes article:fullscreen {
+    width: 100vw;
+    height: 100vh;
+}
+#summary {
+    grid-template-columns: repeat(4, 1fr);
+}
+#summary > div,
+.resourceGrid section {
+    padding: 18px 20px;
+}
+#summary b {
+    display: block;
+    font: 600 21px/1.6 var(--mono);
+    color: var(--mint);
+}
+.resourceGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.resourceGrid h3 {
+    margin: 0 0 12px;
+    font-size: 16px;
+}
+.resourceGrid .row {
+    padding: 9px 0;
+    border-bottom: 1px solid var(--line);
+    font-family: var(--mono);
+}
+.resourceGrid .row span:last-child {
+    color: var(--mint);
+}
+@media (max-width: 930px) {
+    .resourceGrid {
+        grid-template-columns: 1fr;
+    }
+    #summary {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    #panes {
+        grid-template-columns: minmax(0, 1fr);
+        height: auto;
+    }
+    #panes article {
+        height: 76vh;
+    }
+    .desk #panes article:first-child {
+        grid-row: auto;
+    }
+}

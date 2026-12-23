@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>RA2L1 Toolkit · 多窗口</title>
+        <link rel="icon" href="/chip.svg" />
+        <link rel="stylesheet" href="/style.css" />
+        <link rel="stylesheet" href="/link.css" />
+        <script defer src="/link.js"></script>
+        <link rel="stylesheet" href="/theme.css" />
+        <script src="/theme.js"></script>
+        <link rel="stylesheet" href="/workspace.css" />
+        <script defer src="/workspace.js"></script>
+    </head>
+    <body>
+        <header>
+            <div class="wrap row">
+                <img src="/chip.svg" alt="" />
+                <h1>
+                    RA2L1
+                    <span>Toolkit</span>
+                </h1>
+                <nav class="pages" aria-label="调试工具"></nav>
+                <div class="grow"></div>
+
+                <select id="transport" aria-label="连接方式" disabled></select>
+                <button id="settings">网络设置</button>
+                <button id="memory">内存</button>
+                <span id="link" class="led">连接中</span>
+                <button id="sync">刷新</button>
+            </div>
+        </header>
+        <dialog id="network" aria-label="网络设置"></dialog>
+        <main class="wrap desk">
+            <div class="row">
+                <h2 id="deskTitle">多窗口工作台</h2>
+                <span class="grow"></span>
+                <label id="layoutLabel"
+                    >布局
+                    <select id="layout">
+                        <option value="2">左右分屏</option>
+                        <option value="3">左主右双</option>
+                        <option value="4">四窗口</option>
+                        <option value="1">单窗口</option>
+                    </select></label
+                >
+                <small id="status" role="status"></small>
+            </div>
+            <div id="panes"></div>
+            <div id="resources" hidden>
+                <div id="summary"></div>
+                <div class="resourceGrid">
+                    <section>
+                        <h3>引脚占用</h3>
+                        <div id="owners"></div>
+                        <p>SCI1 串口控制、SCI2 WiFi 常驻保留。仅列出已配置的扩展口。</p>
+                        <a href="/bench.html#pins" target="_blank">打开引脚图 ↗</a>
+                    </section>
+                    <section>
+                        <h3>定时器</h3>
+                        <div id="timers"></div>
+                    </section>
+                    <section>
+                        <h3>中断与 DTC</h3>
+                        <div id="events"></div>
+                        <p>显示读取时的 DTCE 状态。串口应答期间 SCI1 会暂停接收搬运。</p>
+                    </section>
+                </div>
+            </div>
+        </main>
+    </body>
+</html>

@@ -1,0 +1,130 @@
+.library button {
+    font-size: 13px;
+    padding-inline: 10px;
+    height: 30px;
+}
+.library h2 small {
+    margin: 0;
+}
+.frameForm {
+    margin-top: 12px;
+    gap: 8px;
+}
+#frameName {
+    flex: 1 0 110px;
+}
+#frameList {
+    max-height: 280px;
+    overflow: auto;
+}
+.frameRow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 8px;
+    border-top: 1px solid var(--line);
+    margin-top: 10px;
+    padding-top: 10px;
+}
+.frameRow button:first-child {
+    display: grid;
+    gap: 3px;
+    height: auto;
+    background: none;
+    border-color: transparent;
+    text-align: left;
+    padding: 3px;
+}
+.frameRow strong,
+.frameRow code {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.frameRow code {
+    color: var(--sub);
+}
+.sendFrame {
+    color: var(--accent, var(--mint));
+}
+
+.library {
+    min-width: 0;
+}
+.library .line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.library .grow {
+    flex: 1;
+}
+.library h2 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    margin: 0;
+}
+.library small {
+    font-size: 12px;
+    color: var(--sub);
+    font-weight: 400;
+}
+.library #frameNote {
+    display: block;
+    margin-top: 10px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+.library #frameNote.error {
+    color: var(--light-danger, #ff9c7d);
+}
+.library .frameForm input {
+    min-width: 0;
+    height: 32px;
+}
+.library .frameRow button:first-child:hover {
+    border-color: var(--line);
+}
+.library .frameRow code {
+    font: 12px/1.5 var(--mono);
+}
+#encoding {
+    width: 100%;
+    min-width: 0;
+}
+#byteCount {
+    font-size: 12px;
+    color: var(--sub);
+    font-weight: 400;
+    margin-left: auto;
+}
+#byteCount.error {
+    color: var(--light-danger, #ff9c7d);
+}
+#payload .dataHeader {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+#payload {
+    display: grid;
+    gap: 7px;
+}
+#payload[hidden] {
+    display: none;
+}
+#payload #encoding {
+    width: auto;
+    height: 27px;
+    font-size: 12px;
+}
+#payload input {
+    width: 100%;
+    min-width: 0;
+}
+#payload label {
+    margin: 0;
+}

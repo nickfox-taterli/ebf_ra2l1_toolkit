@@ -1,0 +1,27 @@
+{
+    "configurations": [
+        {
+            "name": "RA2L1",
+            "compilerPath": "arm-none-eabi-gcc",
+            "compileCommands": "${workspaceFolder}/build/compile_commands.json",
+            "cStandard": "c99",
+            "intelliSenseMode": "gcc-arm",
+            "includePath": [
+                "${workspaceFolder}/CMSIS/Core/Include",
+                "${workspaceFolder}/Core/Include",
+                "${workspaceFolder}/BSP/board",
+                "${workspaceFolder}/BSP/config",
+                "${workspaceFolder}/BSP/ports",
+                "${workspaceFolder}/Middlewares/lwESP/src/include",
+                "${workspaceFolder}/BSP/ra2l1",
+                "${workspaceFolder}/shared",
+                "${workspaceFolder}/app",
+                "${workspaceFolder}/bootloader",
+                "${workspaceFolder}/Middlewares/FreeRTOS/include",
+                "${workspaceFolder}/Middlewares/FreeRTOS/portable/GCC/ARM_CM23_NTZ/non_secure",
+                "${workspaceFolder}/Middlewares/SFUD/sfud/inc"
+            ]
+        }
+    ],
+    "version": 4
+}

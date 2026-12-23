@@ -1,0 +1,463 @@
+main.wrap.lab {
+    display: block;
+    max-width: 1350px;
+    margin: 24px auto 50px;
+}
+#note {
+    position: sticky;
+    top: 8px;
+    z-index: 3;
+    padding: 12px 18px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--light-hint, #142739);
+    color: var(--mint);
+    margin-bottom: 12px;
+}
+.lab .title {
+    margin: 0 0 20px;
+}
+.lab h2 {
+    font-weight: 640;
+    font-size: 23px;
+}
+.lab h3 {
+    font-weight: 600;
+    font-size: 16px;
+    margin: 0;
+}
+.lab .eyebrow {
+    font-weight: 650;
+    color: var(--sky);
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    margin-bottom: 4px;
+}
+.grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+    gap: 18px;
+}
+.span {
+    grid-column: span 2;
+}
+.grid.dash {
+    grid-template-columns: 1fr 1fr 1.15fr;
+    align-items: stretch;
+}
+.lab section {
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 18px;
+    min-width: 0;
+}
+.lab section > button {
+    align-self: flex-start;
+}
+.lab .foot {
+    margin-top: auto;
+    border-top: 1px solid var(--line);
+    padding-top: 14px;
+}
+.lab .fields,
+.lab .lineItem {
+    display: flex;
+    gap: 10px;
+    align-items: end;
+    flex-wrap: wrap;
+}
+.lab .fields > label {
+    flex: 1 1 96px;
+}
+.lab .lineItem {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+    align-items: center;
+    overflow-wrap: anywhere;
+}
+.lineItem :first-child {
+    flex: 1;
+}
+.lineItem span {
+    font-family: var(--mono);
+    color: var(--mint);
+}
+.lineItem:last-child {
+    border-bottom: 0;
+}
+.lab a {
+    color: var(--sky);
+    text-decoration: none;
+}
+.lab a:hover {
+    text-decoration: underline;
+}
+.lab .jump {
+    padding: 9px 16px;
+    border-radius: 8px;
+    background: var(--light-hint, #16273c);
+}
+#resources a {
+    display: grid;
+    grid-template-columns: minmax(115px, 1fr) 1.4fr 1fr 14px;
+    gap: 10px;
+    color: var(--fg);
+    padding: 14px 4px;
+    align-items: center;
+    border-bottom: 1px solid var(--line);
+}
+#resources a:hover {
+    background: var(--light-soft, #1a2839);
+    text-decoration: none;
+}
+#resources a:last-child {
+    border: 0;
+}
+#resources b {
+    font-weight: 550;
+}
+#resources span {
+    font-size: 13px;
+}
+#resources i {
+    font-style: normal;
+    color: var(--sky);
+}
+.lab .readout {
+    font: 15px var(--mono);
+    color: var(--sub);
+}
+.readout strong {
+    font-size: 36px;
+    letter-spacing: -1.4px;
+    color: var(--mint);
+    font-weight: 500;
+}
+#counts {
+    font-size: 13px;
+}
+.lab canvas {
+    width: 100%;
+    display: block;
+    min-width: 0;
+    height: 170px;
+}
+#analogWave {
+    height: 260px;
+}
+#trace {
+    height: 260px;
+    cursor: crosshair;
+}
+.lab progress {
+    width: 100%;
+    height: 10px;
+    accent-color: var(--mint);
+}
+.switches {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+.switches button {
+    height: 64px;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 6px;
+    background: var(--light-field, #101823);
+    font-size: 13px;
+}
+.switches button:before {
+    content: "";
+    height: 11px;
+    width: 11px;
+    border-radius: 50%;
+    background: var(--light-soft, #38485c);
+}
+.switches button[aria-pressed="true"]:before {
+    background: var(--lamp);
+    box-shadow: 0 0 14px var(--lamp);
+}
+.switches button[aria-pressed="true"] {
+    border-color: var(--lamp);
+}
+.switches button:nth-child(1) {
+    --lamp: #ff8179;
+}
+.switches button:nth-child(2) {
+    --lamp: #65b4ff;
+}
+.switches button:nth-child(3) {
+    --lamp: #58e5b9;
+}
+.keys {
+    color: var(--sub);
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 20px;
+}
+kbd {
+    font: 13px var(--mono);
+    background: var(--light-soft, #202c3d);
+    border-radius: 6px;
+    border: 1px solid var(--light-hairline, #40516b);
+    padding: 5px 12px;
+}
+kbd.down {
+    color: var(--mint);
+    border-color: var(--mint);
+}
+.checks {
+    gap: 8px;
+}
+.checks label,
+#keep label {
+    background: var(--light-field, #101823);
+    color: var(--sub);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: 9px;
+    display: flex;
+    gap: 7px;
+    align-items: center;
+    cursor: pointer;
+}
+.checks label:has(:checked),
+#keep label:has(:checked) {
+    color: var(--fg);
+    border-color: var(--light-hairline, #477392);
+}
+#keep {
+    display: grid;
+    gap: 9px;
+}
+.lab textarea,
+.lab pre,
+.empty {
+    display: block;
+    resize: vertical;
+    width: 100%;
+    background: var(--light-field, #0c131d);
+    color: var(--light-fg, #d9e7fa);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 15px;
+    line-height: 1.6;
+    font: 14px/1.6 var(--mono);
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    margin: 0;
+}
+.lab pre {
+    color: var(--mint);
+}
+.lab .empty {
+    padding: 76px 12px;
+    text-align: center;
+    color: var(--sub);
+    font-family: inherit;
+}
+#inputs label {
+    font-family: var(--mono);
+}
+#example {
+    max-width: 200px;
+    width: auto;
+}
+#listing button {
+    display: block;
+    width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: left;
+    margin: 6px 0;
+    height: auto;
+    padding: 11px;
+}
+#listing small {
+    float: right;
+}
+#slider {
+    accent-color: var(--sky);
+}
+summary {
+    cursor: pointer;
+    color: var(--sky);
+    margin-bottom: 10px;
+}
+#program {
+    min-height: 384px;
+}
+.lab input[type="file"][hidden] {
+    display: none;
+}
+@media (max-width: 1000px) {
+    .grid,
+    .grid.dash {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .span {
+        grid-column: span 1;
+    }
+    .lab section {
+        padding: 16px;
+    }
+    #resources a {
+        grid-template-columns: 1fr 1fr;
+    }
+    #resources i {
+        display: none;
+    }
+}
+@media (max-width: 750px) {
+    .grid,
+    .grid.dash {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .lab .row {
+        gap: 8px;
+    }
+    .lab .readout strong {
+        font-size: 31px;
+    }
+    .lab .jump {
+        font-size: 13px;
+    }
+    .lab h2 {
+        font-size: 20px;
+    }
+    .lab .fields {
+        gap: 8px;
+    }
+    .lab button {
+        padding: 0 10px;
+    }
+    #resources a {
+        grid-template-columns: 1fr 1fr;
+    }
+    .lab .lineItem :first-child {
+        min-width: 90px;
+    }
+    .lab pre {
+        font-size: 12px;
+    }
+    .lab #program {
+        min-height: 300px;
+    }
+}
+.lab .wave {
+    margin-top: 18px;
+}
+button[aria-busy="true"] {
+    opacity: 0.6;
+    cursor: progress;
+}
+.lab .adc-main {
+    margin: 0 0 18px;
+}
+.lab .fields .pinChoice {
+    flex: 2 1 220px;
+}
+.adcPlan {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+}
+.adcPlan > div {
+    background: var(--light-field, #0f1925);
+    padding: 13px;
+    border-radius: 8px;
+}
+.adcPlan b {
+    display: block;
+    margin-top: 6px;
+    font-variant-numeric: tabular-nums;
+}
+#adcBlock {
+    width: 96px;
+}
+#adcPlot {
+    height: 245px;
+    margin-bottom: 12px;
+    cursor: crosshair;
+}
+#adcInfo,
+#adcCursor,
+#adcRunning {
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+#adcLimits,
+#adcWiring {
+    line-height: 1.65;
+}
+#inputs label {
+    font-size: 12px;
+}
+@media (max-width: 760px) {
+    .adcPlan {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+.scroll-history {
+    overflow: auto;
+    max-height: 340px;
+}
+.scroll-history table {
+    width: 100%;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    font-size: 13px;
+}
+.scroll-history th,
+.scroll-history td {
+    padding: 9px 12px;
+    text-align: right;
+    border-bottom: 1px solid var(--line);
+}
+.scroll-history th {
+    position: sticky;
+    top: 0;
+    background: var(--light-hint, #142739);
+}
+.scroll-history tr:first-child td {
+    color: var(--mint);
+}
+
+#extraInputs select {
+    flex: 1 1 210px;
+    min-width: 0;
+}
+#pwmPlan:empty {
+    display: none;
+}
+#pwmPlan:not(:empty) {
+    border-left: 3px solid var(--sky);
+    padding-left: 14px;
+}
+
+.lab pre.instrumentTable {
+    overflow-x: auto;
+    white-space: pre;
+    font-size: 13px;
+    max-height: 420px;
+}
+#genSegments {
+    display: grid;
+    gap: 10px;
+}
+#genSegments input[type="text"] {
+    font-family: var(--mono);
+    letter-spacing: 0.15em;
+}
+.lab .checks label:has(:disabled) {
+    cursor: default;
+    opacity: 0.65;
+}
+#regData,
+#slaveTx {
+    font-family: var(--mono);
+}

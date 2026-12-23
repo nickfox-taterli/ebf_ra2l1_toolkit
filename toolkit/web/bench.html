@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>RA2L1 Toolkit · 引脚</title>
+        <link rel="icon" href="/chip.svg" />
+        <link rel="stylesheet" href="/style.css" />
+        <link rel="stylesheet" href="/link.css" />
+        <script defer src="/link.js"></script>
+        <link rel="stylesheet" href="/blocks.css" />
+        <script defer src="/blocks.js"></script>
+        <link rel="stylesheet" href="/bench.css" />
+        <script defer src="/live.js"></script>
+        <script defer src="/bench.js"></script>
+        <link rel="stylesheet" href="/theme.css" />
+        <script src="/theme.js"></script>
+    </head>
+    <body>
+        <header>
+            <div class="wrap row">
+                <img src="/chip.svg" alt="" />
+                <h1>
+                    RA2L1
+                    <span>Toolkit</span>
+                </h1>
+                <nav class="pages" aria-label="调试工具"></nav>
+                <div class="grow"></div>
+
+                <select id="transport" aria-label="连接方式" disabled></select>
+                <button id="settings">网络设置</button>
+                <button id="memory">内存</button>
+                <span id="link" class="led">连接中</span>
+                <button id="sync">刷新</button>
+            </div>
+        </header>
+        <dialog id="network" aria-label="网络设置"></dialog>
+        <main class="wrap">
+            <p id="notice" role="status" hidden></p>
+            <div data-page="live" hidden>
+                <section>
+                    <div class="row">
+                        <h2>多路监视</h2>
+                        <span id="liveHeap"></span><span class="grow"></span>
+                        <button id="liveRecord" disabled>开启全部记录</button>
+                        <button class="primary" id="liveWatch" disabled>开始读取</button>
+                    </div>
+                    <div id="channels"></div>
+                    <div class="row">
+                        <b id="liveFlash"></b><span id="liveHealth"></span>
+                        <span class="grow"></span><a href="/bench.html#log">选择记录源和导出</a>
+                    </div>
+                </section>
+                <div class="scopes">
+                    <section class="scope">
+                        <div class="row">
+                            <h2>窗口 1</h2>
+                            <select aria-label="窗口 1 信号源"></select
+                            ><span class="grow"></span><button>清屏</button>
+                        </div>
+                        <div class="lines"></div>
+                        <p></p>
+                    </section>
+                    <section class="scope">
+                        <div class="row">
+                            <h2>窗口 2</h2>
+                            <select aria-label="窗口 2 信号源"></select
+                            ><span class="grow"></span><button>清屏</button>
+                        </div>
+                        <div class="lines"></div>
+                        <p></p>
+                    </section>
+                </div>
+                <p>
+                    点击通道卡片配置外设。窗口仅读取所选通道，避免其他页面同时读取。关闭页面后板上周期任务和
+                    Flash 记录继续运行。三路串口同时记录时，CAN 实时队列建议选 128 帧。
+                </p>
+            </div>
+            <div data-page="pins" class="panels" hidden>
+                <section class="wide locator">
+                    <div class="row">
+                        <h2>资源反查</h2>
+                        <select id="resource" aria-label="需要的资源">
+                            <option value="">所有功能</option>
+                            <option value="ADC">ADC 输入</option>
+                            <option value="DAC">DAC 输出</option>
+                            <option value="PWM">PWM 输出</option>
+                            <option value="METER">输入捕获</option>
+                            <option value="TTL">TTL 串口</option>
+                            <option value="I2C">I²C 从机</option>
+                            <option value="SPI">SPI 从机</option>
+                            <option value="PORT">同组逻辑采集</option>
+                            <option value="IRQ">外部中断 IRQ</option>
+                            <option value="GPIO">通用 GPIO</option>
+                            <option>GND</option>
+                            <option>3V3</option>
+                            <option>5V</option>
+                        </select>
+                        <select id="portFilter" aria-label="限定端口组">
+                            <option value="">所有 PORT</option>
+                        </select>
+                        <input
+                            type="search"
+                            id="search"
+                            placeholder="GPT2、SCI0 RX、P003、J11-3…"
+                            aria-label="查找引脚或复用信号"
+                        />
+                        <label><input type="checkbox" id="onlyFree" />仅高阻输入</label>
+                        <button id="resetFilter">清除筛选</button>
+                        <span id="matches" role="status"></span>
+                    </div>
+                    <p id="finderInfo"></p>
+                    <div id="found" class="row" hidden></div>
+                </section>
+                <section class="board">
+                    <div class="row">
+                        <h2>启明 2L1 · 接口定位</h2>
+                        <span class="grow"></span><small>元件面朝上，USB 在左</small>
+                    </div>
+                    <svg
+                        id="board"
+                        viewBox="-24 -14 1040 574"
+                        aria-label="开发板元件面，可选择排针"
+                    >
+                        <defs>
+                            <pattern id="lead" width="11" height="11" patternUnits="userSpaceOnUse">
+                                <rect x="2" width="6" height="11" fill="#86a4b4" />
+                            </pattern>
+                            <g id="terminal">
+                                <rect
+                                    width="94"
+                                    height="70"
+                                    rx="6"
+                                    fill="#31587a"
+                                    stroke="#799cbc"
+                                    stroke-width="2"
+                                />
+                                <path d="M2 13H92" stroke="#86adc9" stroke-width="4" />
+                                <g stroke="#b1cddf" stroke-width="3" fill="#29405b">
+                                    <circle cx="24" cy="40" r="15" />
+                                    <circle cx="70" cy="40" r="15" />
+                                    <path d="M15 49l18-18M61 49l18-18" />
+                                </g>
+                            </g>
+                            <g id="switch">
+                                <rect width="38" height="40" rx="5" fill="#849ca6" />
+                                <circle cx="19" cy="20" r="14" fill="#132935" />
+                            </g>
+                            <g id="ic">
+                                <path d="M0 0h70v47H0z" fill="url(#lead)" />
+                                <rect x="-4" y="7" width="78" height="33" rx="4" fill="#0e1c27" />
+                                <circle cx="5" cy="31" r="3" fill="#64778a" />
+                            </g>
+                        </defs>
+                        <rect
+                            width="1000"
+                            height="546"
+                            rx="32"
+                            fill="#144448"
+                            stroke="#337479"
+                            stroke-width="3"
+                        />
+                        <g fill="#101e2a" stroke="#8399a9" stroke-width="3">
+                            <rect x="-17" y="155" width="85" height="84" rx="8" fill="#a2b3bc" />
+                            <rect x="-15" y="161" width="15" height="72" rx="6" />
+                            <rect x="7" y="298" width="53" height="141" rx="6" />
+                            <rect x="742" y="1" width="142" height="216" rx="4" fill="#1d3134" />
+                            <rect x="750" y="64" width="126" height="143" rx="8" fill="#526c78" />
+                            <path
+                                d="M758 51V17h15v28h16V17h16v28h16V17h16v28h16V17h16"
+                                fill="none"
+                                stroke="#c4a875"
+                                stroke-width="5"
+                            />
+                            <circle cx="787" cy="498" r="39" />
+                            <circle cx="787" cy="498" r="9" />
+                        </g>
+                        <use href="#terminal" x="292" y="4" />
+                        <use href="#terminal" x="407" y="4" />
+                        <use href="#switch" x="956" y="90" />
+                        <use href="#switch" x="956" y="164" />
+                        <use href="#switch" x="956" y="238" />
+                        <use href="#ic" x="143" y="178" />
+                        <use href="#ic" x="302" y="178" />
+                        <use href="#ic" x="425" y="178" />
+                        <use href="#ic" x="566" y="178" />
+                        <rect x="337" y="264" width="135" height="135" fill="url(#lead)" />
+                        <rect
+                            x="337"
+                            y="264"
+                            width="135"
+                            height="135"
+                            fill="url(#lead)"
+                            transform="rotate(90 404.5 331.5)"
+                        />
+                        <rect
+                            x="347"
+                            y="274"
+                            width="115"
+                            height="115"
+                            rx="5"
+                            fill="#0c1822"
+                            stroke="#688697"
+                            stroke-width="2"
+                        />
+                        <circle cx="359" cy="286" r="4" fill="#8498a0" />
+                        <g fill="#c1dfdb" font-size="20">
+                            <text x="339" y="104">CAN</text>
+                            <text x="454" y="104">485</text>
+                            <text x="812" y="145">WiFi</text>
+                            <text x="405" y="339" font-size="27">RA2L1</text>
+                            <text x="920" y="115">RES</text>
+                            <text x="920" y="190">K1</text>
+                            <text x="920" y="264">K2</text>
+                            <text x="792" y="380" font-size="34" font-weight="600">启明 2L1</text>
+                            <text x="792" y="414">R7FA2L1AB3CFP</text>
+                            <text transform="translate(95,197) rotate(-90)">USB</text>
+                            <text transform="translate(40,368) rotate(-90)">SWD</text>
+                        </g>
+                        <g id="headers"></g>
+                    </svg>
+                    <div class="pinLegend" aria-label="板图和排针状态图例">
+                        <span><i data-signal="high"></i>高电平 1</span>
+                        <span><i data-signal="low"></i>低电平 0</span>
+                        <span><i data-signal="occupied"></i>外设占用</span>
+                        <span><i data-signal="pulse"></i>脉冲</span>
+                        <span><i data-signal="supply"></i>电源</span>
+                        <span><i data-signal="ground"></i>GND</span>
+                        <span><i data-signal="fixed"></i>MD</span>
+                        <span><i class="matchMark"></i>匹配</span>
+                        <span><i class="focusMark"></i>选中</span>
+                    </div>
+                    <div class="row pinReadout">
+                        <output id="mapPin"></output><span class="grow"></span>
+                        <label class="inline"
+                            ><input type="checkbox" id="watch" checked />每秒读取</label
+                        >
+                    </div>
+                </section>
+                <section class="inspector">
+                    <div class="row">
+                        <h2>引脚控制</h2>
+                    </div>
+                    <div id="focusPin" class="row">
+                        <strong id="name">—</strong><code id="pin"></code><span class="grow"></span
+                        ><span id="level"></span>
+                    </div>
+                    <div class="actions" id="drive">
+                        <button data-mode="input">释放 · 高阻</button
+                        ><button data-mode="pullup">内部上拉</button>
+                        <button data-mode="low">推挽置 0</button
+                        ><button data-mode="high">推挽置 1</button
+                        ><button data-mode="od-low">开漏拉低</button
+                        ><button data-mode="od-release">开漏释放</button>
+                    </div>
+                    <div class="row pulse">
+                        <label
+                            >脉冲宽度 (ms)<input
+                                type="number"
+                                min="1"
+                                max="65535"
+                                id="duration"
+                                value="100"
+                        /></label>
+                        <button data-pulse="low">低脉冲</button
+                        ><button data-pulse="high">高脉冲</button
+                        ><button data-pulse="od-low">开漏低脉冲</button
+                        ><button data-pulse="od-release">开漏释放脉冲</button>
+                    </div>
+                    <p id="usage"></p>
+                    <div id="functions" aria-label="芯片复用信号"></div>
+                </section>
+                <section class="wide">
+                    <div class="row">
+                        <div id="ports" class="row"></div>
+                        <span class="grow"></span>
+                        <span class="matchKey">匹配位置</span>
+                    </div>
+                    <div class="pin-scroll"><div id="grid"></div></div>
+                    <div class="row">
+                        <p id="orientation"></p>
+                    </div>
+                </section>
+            </div>
+            <div data-page="log" hidden>
+                <section>
+                    <div class="row">
+                        <h2>板载 Flash 记录</h2>
+                        <small>W25Q32 · 3.75 MiB</small><span class="grow"></span
+                        ><b id="logState"></b>
+                    </div>
+                    <progress id="capacity" max="7680" value="0"></progress>
+                    <div class="row" id="stats"></div>
+                    <div class="row" id="sources">
+                        <label class="inline"
+                            ><input type="checkbox" value="can" checked />CAN</label
+                        >
+                        <label class="inline"
+                            ><input type="checkbox" value="rs485" checked />RS-485</label
+                        >
+                        <label class="inline"
+                            ><input type="checkbox" value="ttl" checked />TTL</label
+                        >
+                        <label class="inline"
+                            ><input type="checkbox" value="gpio" checked />GPIO 操作</label
+                        >
+                        <span class="grow"></span>
+                        <button class="primary" id="startLog">开始记录</button
+                        ><button id="stopLog">停止并写入</button>
+                        <button id="eraseLog">清空记录</button>
+                    </div>
+                    <p>
+                        只记录已开启的通道，勾选记录源不会改变外设配置。断开网页后继续记录，写满或复位后停止。断电前请先停止并写入。
+                    </p>
+                </section>
+                <section>
+                    <div class="row">
+                        <h2>记录回放</h2>
+                        <span class="grow"></span> <button id="prev">上一块</button
+                        ><label class="inline"
+                            >块号<input type="number" id="index" min="0" value="0" /></label
+                        ><button id="next">下一块</button><button id="last">最新</button>
+                        <button id="download">导出全部 JSONL</button>
+                    </div>
+                    <div class="archive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>序号</th>
+                                    <th>会话</th>
+                                    <th>板端时间 (ms)</th>
+                                    <th>来源</th>
+                                    <th>方向</th>
+                                    <th>ID / 引脚</th>
+                                    <th>数据</th>
+                                </tr>
+                            </thead>
+                            <tbody id="events"></tbody>
+                        </table>
+                        <p id="noEvents">暂无已写入的记录</p>
+                    </div>
+                </section>
+            </div>
+            <div data-page="run" class="run" hidden>
+                <section>
+                    <div class="row">
+                        <h2>自动化流程</h2>
+                        <span class="grow"></span>
+                        <select id="sample" aria-label="载入示例">
+                            <option value="">载入示例…</option>
+                            <option value="status">设备概况</option>
+                            <option value="gpio">J10 电平与脉冲</option>
+                            <option value="ttl">PMOD2 串口回环</option>
+                            <option value="record">记录 CAN 与 485</option>
+                        </select>
+                    </div>
+                    <div id="blocks"></div>
+                    <small>拖动编号或用 ↑ ↓ 排序。修改后再运行。</small>
+                    <details>
+                        <summary>高级编辑 · JSON</summary>
+                        <textarea id="script" aria-label="JSON 流程" spellcheck="false"></textarea>
+                    </details>
+                    <div class="row">
+                        <button id="save">保存 JSON</button><button id="upload">载入文件</button
+                        ><input type="file" accept=".json" id="file" hidden /><span
+                            class="grow"
+                        ></span
+                        ><button class="primary" id="execute">运行流程</button>
+                    </div>
+                </section>
+                <section>
+                    <div class="row">
+                        <h2>执行结果</h2>
+                        <span class="grow"></span><b id="result"></b>
+                    </div>
+                    <p>
+                        与命令行 <code>ra2l1 run file.json</code> 共用流程。JSON
+                        自动保存在当前浏览器。运行前请核对接线和外设状态，暂停对应页面的实时读取。
+                    </p>
+                    <details id="help">
+                        <summary>编写步骤与匹配条件</summary>
+                        <p>
+                            每步用 Op 指定操作，Args 传参数。支持 info、memory、gpio.get / set /
+                            pulse / list、log.start / stop / status / read、can、ttl 和 rs485
+                            下的收发操作。
+                        </p>
+                        <p>
+                            DelayMS 是执行前延时。Expect 按字段精确匹配同一条返回记录。TimeoutMS
+                            只重复查询，read 会取走数据。任一步失败都会跳到 Finally 逐条收尾。
+                        </p>
+                        <p>
+                            接线示例需要短接 J10-13 与 J10-15，或 J11-2 与 J11-3。PMOD1 的 TTL 与
+                            485 共用 SCI9。
+                        </p>
+                    </details>
+                    <div id="results"></div>
+                </section>
+            </div>
+        </main>
+    </body>
+</html>

@@ -1,0 +1,42 @@
+/* 野火 RA2L1. 这里只列底包用到的引脚. */
+#ifndef BOARD_CONFIG_H
+#define BOARD_CONFIG_H
+#include "ra_gpio.h"
+
+#define BOARD_CONSOLE_SCI_CH 1
+#define BOARD_CONSOLE_BAUD   2000000u
+#define BOARD_CONSOLE_TX_PIN RA_PIN(5, 1)
+#define BOARD_CONSOLE_RX_PIN RA_PIN(5, 2)
+#define BOARD_RESCUE_PIN     RA_PIN(0, 1) /* KEY1 按下接地 */
+
+#define BOARD_TTL_SCI_CH    0
+#define BOARD_TTL_TX_PIN    RA_PIN(1, 1)
+#define BOARD_TTL_RX_PIN    RA_PIN(1, 0)
+
+#define BOARD_RS485_SCI_CH  9
+#define BOARD_RS485_DIR_PIN RA_PIN(6, 0)
+#define BOARD_RS485_RX_PIN  RA_PIN(6, 1)
+#define BOARD_RS485_TX_PIN  RA_PIN(6, 2)
+
+#define BOARD_CAN_TX_PIN     RA_PIN(1, 9)
+#define BOARD_CAN_RX_PIN     RA_PIN(1, 10)
+#define BOARD_CAN_XTAL_HZ    8000000u
+
+#define BOARD_WIFI_SCI_CH    2
+#define BOARD_WIFI_BAUD      115200u
+#define BOARD_WIFI_TX_PIN    RA_PIN(3, 2)
+#define BOARD_WIFI_RX_PIN    RA_PIN(3, 1)
+#define BOARD_WIFI_RST_PIN   RA_PIN(2, 7)
+
+#define BOARD_FLASH_SPI_CH   0
+#define BOARD_FLASH_CS_PIN   RA_PIN(4, 13)
+#define BOARD_FLASH_CLK_PIN  RA_PIN(4, 12)
+#define BOARD_FLASH_MOSI_PIN RA_PIN(4, 11)
+#define BOARD_FLASH_MISO_PIN RA_PIN(4, 10)
+#define BOARD_FLASH_SIZE     (4u * 1024u * 1024u)
+#define BOARD_FLASH_PAGE_SIZE 256u
+#define BOARD_FLASH_SECTOR_SIZE 4096u
+/* W25Q32 末尾 64 个扇区只给升级包用. */
+#define BOARD_STAGE_SIZE (256u * 1024u)
+#define BOARD_STAGE_BASE (BOARD_FLASH_SIZE - BOARD_STAGE_SIZE)
+#endif

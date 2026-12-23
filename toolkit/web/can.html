@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>RA2L1 Toolkit · CAN 调试</title>
+        <link rel="icon" href="/chip.svg" />
+        <link rel="stylesheet" href="/style.css" />
+        <link rel="stylesheet" href="/link.css" />
+        <script defer src="/link.js"></script>
+        <script defer src="/app.js"></script>
+        <link rel="stylesheet" href="/frames.css" />
+        <script defer src="/can-frames.js"></script>
+        <script defer src="/frames.js"></script>
+        <link rel="stylesheet" href="/theme.css" />
+        <script src="/theme.js"></script>
+    </head>
+    <body>
+        <header>
+            <div class="wrap row">
+                <img src="/chip.svg" alt="" />
+                <h1>
+                    RA2L1
+                    <span>Toolkit</span>
+                </h1>
+                <nav class="pages" aria-label="调试工具"></nav>
+                <div class="grow"></div>
+                <small id="device"></small>
+                <select id="transport" aria-label="连接方式" disabled></select>
+                <button id="settings">网络设置</button>
+                <button id="memory">内存</button>
+                <span id="link" class="led">连接中</span>
+                <button id="sync">同步配置</button>
+            </div>
+        </header>
+        <dialog id="network" aria-label="网络设置"></dialog>
+        <main class="wrap">
+            <section class="setup">
+                <div class="row params">
+                    <label>
+                        工作模式
+                        <select id="mode">
+                            <option value="normal">正常模式</option>
+                            <option value="listen">只听模式</option>
+                        </select>
+                    </label>
+                    <label>
+                        经典 CAN 速率
+                        <select id="rate"></select>
+                    </label>
+                    <label title="先停止 CAN 才能换深度。多路串口加 Flash 时建议选 128 帧。">
+                        实时队列
+                        <select id="depth">
+                            <option value="256">256 帧 · 6 KiB</option>
+                            <option value="128">128 帧 · 3 KiB</option>
+                            <option value="64">64 帧 · 1.5 KiB</option>
+                        </select>
+                    </label>
+                    <label>
+                        发送超时
+                        <select id="timeout">
+                            <option value="0">单次尝试</option>
+                            <option value="10">10 ms</option>
+                            <option value="100">100 ms</option>
+                            <option value="500">500 ms</option>
+                            <option value="1000">1 s</option>
+                        </select>
+                    </label>
+                    <label>
+                        接收 ID (HEX)
+                        <input id="accept" maxlength="10" value="0" />
+                    </label>
+                    <label>
+                        掩码 (HEX)
+                        <input id="mask" maxlength="10" value="0" />
+                    </label>
+                    <button class="primary" id="start" title="重新启动会清空实时队列和当前任务">
+                        启动 CAN
+                    </button>
+                    <button id="stop" title="停止后释放缓冲，清空板上未读记录">停止 CAN</button>
+                </div>
+                <div class="row metrics">
+                    <strong id="state" class="led">待读取</strong>
+                    <span id="actual">—</span>
+                    <span class="rx">
+                        RX
+                        <b id="rx">0</b>
+                    </span>
+                    <span class="tx">
+                        TX
+                        <b id="tx">0</b>
+                    </span>
+                    <span id="errors">TEC —　REC —</span>
+                    <span id="loss">丢失 —</span>
+                    <span id="failed">失败 —</span>
+                    <div class="grow"></div>
+                    <span id="uptime"></span>
+                </div>
+            </section>
+            <div class="column">
+                <section class="trace">
+                    <div class="row heading">
+                        <h2>
+                            <svg viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5" /></svg>
+                            报文监视
+                        </h2>
+                        <div class="grow"></div>
+                        <button id="watch">开始读取</button>
+                        <button id="pause">暂停刷新</button>
+                        <button id="clear">清屏</button>
+                        <button id="csv">导出 CSV</button>
+                    </div>
+                    <div class="row filters">
+                        <select id="direction" aria-label="方向">
+                            <option value="">全部方向</option>
+                            <option>RX</option>
+                            <option>TX</option>
+                        </select>
+                        <input id="filter" aria-label="筛选" placeholder="筛选 ID 或数据" />
+                        <div class="grow"></div>
+                        <label class="inline">
+                            <input id="follow" type="checkbox" checked />
+                            跟随最新
+                        </label>
+                    </div>
+                    <div id="scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>序号</th>
+                                    <th>方向</th>
+                                    <th>板端时间 (µs)</th>
+                                    <th>帧格式</th>
+                                    <th>帧 ID</th>
+                                    <th>DLC</th>
+                                    <th>数据 (HEX)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rows"></tbody>
+                        </table>
+                        <div id="empty">
+                            <svg viewBox="0 0 64 36">
+                                <path d="M3 26h9V10h12v16h12V10h12v16h12M3 3h57M3 33h57" />
+                            </svg>
+                            <span id="emptyText">等待报文</span>
+                        </div>
+                    </div>
+                    <div class="row caption">
+                        <span id="result">缓存 0 帧</span>
+                        <div class="grow"></div>
+                        <span>RX 硬件时间戳 · TX 完成时间</span>
+                    </div>
+                </section>
+                <section class="tasks">
+                    <div class="row heading">
+                        <h2>
+                            <svg viewBox="0 0 24 24">
+                                <rect x="3" y="3" width="18" height="18" rx="4" />
+                                <path d="M3 10h18M10 10v11" />
+                            </svg>
+                            板端任务
+                        </h2>
+                        <small>点击任务槽编辑</small>
+                        <div class="grow"></div>
+                        <span id="nJobs"></span>
+                    </div>
+                    <div id="slots"></div>
+                </section>
+            </div>
+            <aside class="column">
+                <section class="card">
+                    <h2>
+                        <svg viewBox="0 0 24 24"><path d="M3 3l18 9-18 9 4-9zM7 12h14" /></svg>
+                        发送报文
+                    </h2>
+                    <div class="seg">
+                        <button data-action="send" class="selected">单次发送</button>
+                        <button data-action="every">周期发送</button>
+                        <button data-action="reply">自动应答</button>
+                    </div>
+                    <div class="fields">
+                        <label>
+                            帧格式
+                            <select id="format">
+                                <option value="std">标准帧</option>
+                                <option value="ext">扩展帧</option>
+                            </select>
+                        </label>
+                        <label>
+                            帧类型
+                            <select id="type">
+                                <option value="data">数据帧</option>
+                                <option value="rtr">远程帧</option>
+                            </select>
+                        </label>
+                        <label class="both">
+                            帧 ID (HEX)
+                            <input id="id" placeholder="标准或扩展 ID" maxlength="10" />
+                        </label>
+                        <div id="payload" class="both">
+                            <div class="dataHeader">
+                                <label for="data">数据</label>
+                                <select id="encoding" aria-label="数据编码">
+                                    <option value="hex">HEX</option>
+                                    <option value="text">字符串</option>
+                                </select>
+                                <span id="byteCount"></span>
+                            </div>
+                            <input
+                                id="data"
+                                aria-label="数据"
+                                autocomplete="off"
+                                spellcheck="false"
+                                placeholder="输入字节，留空发送空帧"
+                            />
+                        </div>
+                        <label class="both" hidden id="remote">
+                            请求 DLC
+                            <input id="dlc" type="number" min="0" max="8" value="8" />
+                        </label>
+                        <label class="task">
+                            任务槽
+                            <select id="slot"></select>
+                        </label>
+                        <label class="task">
+                            次数 (0 持续)
+                            <input type="number" min="0" id="count" value="0" />
+                        </label>
+                        <label class="period">
+                            周期 (ms)
+                            <input type="number" min="1" max="86400000" id="period" value="250" />
+                        </label>
+                        <label class="period">
+                            ID 增量 (HEX)
+                            <input id="step" value="0" maxlength="10" />
+                        </label>
+                        <label class="both reply">
+                            触发 ID (远程帧加 #R)
+                            <input id="trigger" placeholder="321 或 18FF0001#R" />
+                        </label>
+                        <button class="primary" id="send">发送</button>
+                        <button id="cancel">清除该槽</button>
+                    </div>
+                    <p id="message" role="status">正在读取板端配置…</p>
+                </section>
+                <section class="card library">
+                    <div class="line">
+                        <h2>
+                            快捷帧与任务
+                            <small id="frameTotal"></small>
+                        </h2>
+                        <span class="grow"></span>
+                        <input type="file" id="frameFile" accept=".json,application/json" hidden />
+                        <button id="importFrames">导入</button>
+                        <button id="exportFrames">导出</button>
+                    </div>
+                    <div class="line frameForm">
+                        <input
+                            id="frameName"
+                            maxlength="48"
+                            placeholder="帧名称"
+                            aria-label="帧名称"
+                        />
+                        <button id="saveFrame">保存当前帧</button>
+                        <button id="cancelEdit" hidden>取消编辑</button>
+                    </div>
+                    <small id="frameNote" role="status">
+                        点击名称载入参数，发送键只发一帧。保存到本机，导出为 JSON 文件。
+                    </small>
+                    <div id="frameList"></div>
+                </section>
+            </aside>
+        </main>
+    </body>
+</html>

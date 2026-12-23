@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>RS-485 调试</title>
+        <link rel="stylesheet" href="/rs485.css" />
+        <link rel="stylesheet" href="/link.css" />
+        <script defer src="/link.js"></script>
+        <link rel="stylesheet" href="/frames.css" />
+        <script defer src="/rs485.js"></script>
+        <script defer src="/frames.js"></script>
+        <link rel="stylesheet" href="/theme.css" />
+        <script src="/theme.js"></script>
+    </head>
+    <body>
+        <header>
+            <div class="wrap line">
+                <svg class="logo" viewBox="0 0 36 36">
+                    <rect width="36" height="36" rx="10" />
+                    <path d="M7 12h21l-5-5M29 24H8l5 5" />
+                </svg>
+                <h1 id="brand">Toolkit</h1>
+                <nav class="pages" aria-label="调试工具"></nav>
+                <span class="grow"></span>
+                <span id="link" class="led">连接中</span>
+                <select id="transport" aria-label="连接方式" disabled></select>
+                <button id="settings">网络设置</button>
+                <button id="memory">内存</button>
+                <button id="sync">同步</button>
+            </div>
+        </header>
+        <dialog id="network" aria-label="网络设置"></dialog>
+        <main class="wrap">
+            <section class="setup">
+                <div class="line options">
+                    <label id="linesLabel" hidden
+                        >使用引脚
+                        <select id="lines">
+                            <option value="both">双向</option>
+                            <option value="rx">只收</option>
+                            <option value="tx">只发</option>
+                        </select>
+                    </label>
+                    <label id="routeLabel" hidden
+                        >TTL 接线 (TX / RX)<select id="route"></select
+                    ></label>
+                    <label>
+                        波特率
+                        <select id="baud"></select>
+                    </label>
+                    <label>
+                        数据位
+                        <select id="bits">
+                            <option>8</option>
+                            <option>7</option>
+                        </select>
+                    </label>
+                    <label>
+                        校验
+                        <select id="parity">
+                            <option value="N">无校验</option>
+                            <option value="O">奇校验</option>
+                            <option value="E">偶校验</option>
+                        </select>
+                    </label>
+                    <label>
+                        停止位
+                        <select id="stop">
+                            <option>1</option>
+                            <option>2</option>
+                        </select>
+                    </label>
+                    <label class="ra">
+                        工作模式
+                        <select id="mode">
+                            <option value="raw">普通收发</option>
+                            <option value="echo">自动回显</option>
+                            <option value="slave">Modbus RTU 从站</option>
+                        </select>
+                    </label>
+                    <label class="ra" id="addrLabel">
+                        从站地址
+                        <input id="slave" type="number" min="1" max="247" value="1" />
+                    </label>
+                    <label class="ra">
+                        空闲分包 (ms)
+                        <input id="gap" type="number" min="0" max="1000" value="0" title="0 自动" />
+                    </label>
+                    <label class="check h7">
+                        <input type="checkbox" id="withCAN" />
+                        同时启用 CAN
+                    </label>
+                    <button id="start" class="primary">启动 485</button>
+                    <button id="off" title="停止后释放缓冲，清空板上未读记录">停止 485</button>
+                </div>
+                <p class="wiring" id="wiring">正在读取引脚状态…</p>
+                <p class="wiring error" role="status" id="conflict" hidden></p>
+                <div class="line ports" id="ports"></div>
+                <div class="line strip">
+                    <b id="actual">待读取</b>
+                    <span id="rx" class="rx">RX 0 B</span>
+                    <span id="tx" class="tx">TX 0 B</span>
+                    <span id="diag"></span>
+                    <span class="grow"></span>
+                    <span class="ra" id="activity"></span>
+                    <span class="h7">串口</span>
+                </div>
+            </section>
+            <div class="monitor">
+                <section class="trace">
+                    <div class="line heading">
+                        <h2>
+                            <svg viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5" /></svg>
+                            总线记录
+                        </h2>
+                        <span class="grow"></span>
+                        <button id="watch">开始读取</button>
+                        <button id="pause">暂停刷新</button>
+                        <button id="clear">清屏</button>
+                        <button id="export">导出 CSV</button>
+                    </div>
+                    <div class="line filters">
+                        <select id="dir" aria-label="方向">
+                            <option value="">全部方向</option>
+                            <option>RX</option>
+                            <option>TX</option>
+                        </select>
+                        <input id="find" placeholder="搜索 HEX 或文本" aria-label="搜索" />
+                        <span class="grow"></span>
+                        <label class="check">
+                            <input type="checkbox" id="asText" />
+                            文本视图
+                        </label>
+                        <label class="check">
+                            <input type="checkbox" id="follow" checked />
+                            跟随最新
+                        </label>
+                    </div>
+                    <div id="scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>序号</th>
+                                    <th>方向</th>
+                                    <th>设备时间 (s)</th>
+                                    <th>字节</th>
+                                    <th id="view">数据 (HEX)</th>
+                                    <th id="crcHead" hidden>RTU CRC</th>
+                                    <th>复用</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rows"></tbody>
+                        </table>
+                        <div id="empty">
+                            <svg viewBox="0 0 70 44">
+                                <path d="M7 14h53l-9-9M63 30H10l9 9" />
+                            </svg>
+                            <span id="hint">等待串口数据</span>
+                        </div>
+                    </div>
+                    <div class="line footer">
+                        <span id="shown">缓存 0 条</span>
+                        <span class="grow"></span>
+                        <label class="check">
+                            <input type="checkbox" id="showCRC" />
+                            显示 RTU 校验
+                        </label>
+                    </div>
+                </section>
+                <section class="card library">
+                    <div class="line">
+                        <h2>
+                            自定义快捷帧
+                            <small id="frameTotal"></small>
+                        </h2>
+                        <span class="grow"></span>
+                        <input type="file" id="frameFile" accept=".json,application/json" hidden />
+                        <button id="importFrames">导入</button>
+                        <button id="exportFrames">导出</button>
+                    </div>
+                    <div class="line frameForm">
+                        <input
+                            id="frameName"
+                            maxlength="48"
+                            placeholder="帧名称"
+                            aria-label="帧名称"
+                        />
+                        <button id="saveFrame">保存当前帧</button>
+                        <button id="cancelEdit" hidden>取消编辑</button>
+                    </div>
+                    <small id="frameNote" role="status">
+                        输入名称即可保存在本机。点击名称载入编辑，导出可保存为 JSON 文件。
+                    </small>
+                    <div id="frameList"></div>
+                </section>
+            </div>
+            <aside>
+                <section class="card">
+                    <h2>
+                        <svg viewBox="0 0 24 24"><path d="M3 3l18 9-18 9 4-9zM7 12h14" /></svg>
+                        发送数据
+                    </h2>
+                    <div class="tabs">
+                        <button data-tab="hex" class="on">HEX</button>
+                        <button data-tab="text">字符串</button>
+                        <button data-tab="rtu">Modbus RTU</button>
+                    </div>
+                    <div id="raw">
+                        <textarea
+                            id="data"
+                            aria-label="发送内容"
+                            spellcheck="false"
+                            placeholder="输入要发送的 HEX 字节"
+                        ></textarea>
+                        <div class="line">
+                            <label class="check">
+                                <input id="crc" type="checkbox" />
+                                追加 Modbus CRC16
+                            </label>
+                            <label class="check" id="newlineLabel" hidden>
+                                <input id="newline" type="checkbox" />
+                                追加 CRLF
+                            </label>
+                        </div>
+                    </div>
+                    <div class="grid" id="rtu" hidden>
+                        <label>
+                            站号
+                            <input id="unit" type="number" value="1" min="1" max="247" />
+                        </label>
+                        <label>
+                            功能码
+                            <select id="function">
+                                <option value="3">03 读保持寄存器</option>
+                                <option value="6">06 写单个寄存器</option>
+                                <option value="16">10 写多个寄存器</option>
+                            </select>
+                        </label>
+                        <label>
+                            起始地址 (HEX)
+                            <input id="register" value="0000" maxlength="4" />
+                        </label>
+                        <label id="qtyLabel">
+                            数量
+                            <input id="qty" type="number" min="1" max="125" value="2" />
+                        </label>
+                        <label id="valuesLabel" class="wide" hidden>
+                            寄存器值 (HEX, 空格分隔)
+                            <input id="values" value="1234" />
+                        </label>
+                    </div>
+                    <div class="preview">
+                        <small id="bytes">线上数据</small>
+                        <code id="preview"></code>
+                    </div>
+                    <button id="send" class="primary full">发送一次</button>
+                    <div class="ra repeat">
+                        <div class="grid">
+                            <label>
+                                周期 (ms)
+                                <input
+                                    id="period"
+                                    type="number"
+                                    min="1"
+                                    max="86400000"
+                                    value="500"
+                                />
+                            </label>
+                            <label>
+                                次数 (0 持续)
+                                <input id="count" type="number" min="0" value="5" />
+                            </label>
+                            <button id="every">周期发送</button>
+                            <button id="cancel">取消周期</button>
+                        </div>
+                        <small>周期任务在板端执行，限普通收发模式。</small>
+                    </div>
+                    <p id="message" role="status">正在同步参数…</p>
+                </section>
+            </aside>
+        </main>
+    </body>
+</html>

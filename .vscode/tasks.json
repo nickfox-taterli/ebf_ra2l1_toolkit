@@ -1,0 +1,127 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "配置 Debug",
+            "type": "process",
+            "command": "cmake",
+            "args": [
+                "-S",
+                ".",
+                "-B",
+                "build",
+                "-G",
+                "Ninja",
+                "-DCMAKE_BUILD_TYPE=Debug"
+            ],
+            "problemMatcher": []
+        },
+        {
+            "label": "编译",
+            "type": "process",
+            "command": "cmake",
+            "args": [
+                "--build",
+                "build"
+            ],
+            "dependsOn": "配置 Debug",
+            "problemMatcher": [
+                "$gcc"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            }
+        },
+        {
+            "label": "串口升级 APP",
+            "type": "process",
+            "command": "cmake",
+            "args": [
+                "--build",
+                "build",
+                "--target",
+                "upgrade"
+            ],
+            "dependsOn": "配置 Debug",
+            "problemMatcher": [
+                "$gcc"
+            ]
+        },
+        {
+            "label": "WiFi 升级 APP",
+            "type": "process",
+            "command": "cmake",
+            "args": [
+                "--build",
+                "build",
+                "--target",
+                "upgrade_wifi"
+            ],
+            "dependsOn": "配置 Debug",
+            "problemMatcher": [
+                "$gcc"
+            ]
+        },
+        {
+            "label": "烧录 APP",
+            "type": "process",
+            "command": "cmake",
+            "args": [
+                "--build",
+                "build",
+                "--target",
+                "flash"
+            ],
+            "dependsOn": "配置 Debug",
+            "problemMatcher": [
+                "$gcc"
+            ]
+        },
+        {
+            "label": "烧录 Bootloader",
+            "type": "process",
+            "command": "cmake",
+            "args": [
+                "--build",
+                "build",
+                "--target",
+                "flash_bootloader"
+            ],
+            "dependsOn": "配置 Debug",
+            "problemMatcher": [
+                "$gcc"
+            ]
+        },
+        {
+            "label": "首次烧录 Bootloader + APP",
+            "type": "process",
+            "command": "cmake",
+            "args": [
+                "--build",
+                "build",
+                "--target",
+                "flash_factory"
+            ],
+            "dependsOn": "配置 Debug",
+            "problemMatcher": [
+                "$gcc"
+            ]
+        },
+        {
+            "label": "清理",
+            "type": "process",
+            "command": "cmake",
+            "args": [
+                "--build",
+                "build",
+                "--target",
+                "clean"
+            ],
+            "dependsOn": "配置 Debug",
+            "problemMatcher": [
+                "$gcc"
+            ]
+        }
+    ]
+}

@@ -1,0 +1,91 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "烧录调试 APP",
+            "type": "cortex-debug",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "executable": "${workspaceFolder}/build/app.elf",
+            "servertype": "openocd",
+            "serverpath": "openocd",
+            "gdbPath": "gdb-multiarch",
+            "objdumpPath": "arm-none-eabi-objdump",
+            "configFiles": [
+                "${workspaceFolder}/openocd/probe.cfg",
+                "${workspaceFolder}/openocd/ra2l1.cfg"
+            ],
+            "device": "R7FA2L1AB",
+            "svdFile": "${workspaceFolder}/R7FA2L1AB.svd",
+            "preLaunchTask": "烧录 APP",
+            "loadFiles": [],
+            "overrideLaunchCommands": [
+                "monitor reset halt"
+            ],
+            "overrideResetCommands": [
+                "monitor reset halt"
+            ],
+            "runToEntryPoint": "main"
+        },
+        {
+            "name": "烧录调试 Bootloader",
+            "type": "cortex-debug",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "executable": "${workspaceFolder}/build/bootloader.elf",
+            "servertype": "openocd",
+            "serverpath": "openocd",
+            "gdbPath": "gdb-multiarch",
+            "objdumpPath": "arm-none-eabi-objdump",
+            "configFiles": [
+                "${workspaceFolder}/openocd/probe.cfg",
+                "${workspaceFolder}/openocd/ra2l1.cfg"
+            ],
+            "device": "R7FA2L1AB",
+            "svdFile": "${workspaceFolder}/R7FA2L1AB.svd",
+            "preLaunchTask": "烧录 Bootloader",
+            "loadFiles": [],
+            "overrideLaunchCommands": [
+                "monitor reset halt"
+            ],
+            "overrideResetCommands": [
+                "monitor reset halt"
+            ],
+            "runToEntryPoint": "main"
+        },
+        {
+            "name": "附加调试 APP",
+            "type": "cortex-debug",
+            "request": "attach",
+            "cwd": "${workspaceFolder}",
+            "executable": "${workspaceFolder}/build/app.elf",
+            "servertype": "openocd",
+            "serverpath": "openocd",
+            "gdbPath": "gdb-multiarch",
+            "objdumpPath": "arm-none-eabi-objdump",
+            "configFiles": [
+                "${workspaceFolder}/openocd/probe.cfg",
+                "${workspaceFolder}/openocd/ra2l1.cfg"
+            ],
+            "device": "R7FA2L1AB",
+            "svdFile": "${workspaceFolder}/R7FA2L1AB.svd"
+        },
+        {
+            "name": "附加调试 Bootloader",
+            "type": "cortex-debug",
+            "request": "attach",
+            "cwd": "${workspaceFolder}",
+            "executable": "${workspaceFolder}/build/bootloader.elf",
+            "servertype": "openocd",
+            "serverpath": "openocd",
+            "gdbPath": "gdb-multiarch",
+            "objdumpPath": "arm-none-eabi-objdump",
+            "configFiles": [
+                "${workspaceFolder}/openocd/probe.cfg",
+                "${workspaceFolder}/openocd/ra2l1.cfg"
+            ],
+            "device": "R7FA2L1AB",
+            "svdFile": "${workspaceFolder}/R7FA2L1AB.svd"
+        }
+    ]
+}

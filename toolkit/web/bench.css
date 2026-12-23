@@ -1,0 +1,584 @@
+main.wrap,
+[data-page] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+}
+main.wrap {
+    max-width: 1440px;
+}
+[data-page].panels {
+    grid-template-columns: minmax(0, 1.15fr) minmax(390px, 1fr);
+}
+section {
+    padding: 20px 24px;
+}
+.wide {
+    grid-column: 1/-1;
+}
+#notice {
+    padding: 10px 16px;
+    border-radius: 7px;
+    background: var(--light-negative, #351e24);
+    color: var(--light-danger, #ffc2be);
+}
+#board {
+    display: block;
+    width: 100%;
+    max-height: 340px;
+    height: auto;
+    stroke: none;
+    stroke-width: 0;
+    text-anchor: middle;
+    margin: 10px auto 0;
+    font-family: var(--mono), sans-serif;
+}
+#headers g {
+    cursor: pointer;
+}
+#headers rect {
+    fill: #0e202a;
+    stroke: #6e9c9c;
+    stroke-width: 2;
+}
+/* 板子本身是深色底. 放大图和图例也用相同的色点. */
+[data-signal="high"] {
+    --pinColor: #53e6a2;
+}
+[data-signal="low"] {
+    --pinColor: #52667e;
+}
+[data-signal="supply"] {
+    --pinColor: #ffba59;
+}
+[data-signal="ground"] {
+    --pinColor: #d8e2e9;
+}
+[data-signal="fixed"] {
+    --pinColor: #e892da;
+}
+[data-signal="occupied"] {
+    --pinColor: #52bcff;
+}
+[data-signal="pulse"] {
+    --pinColor: #ff766c;
+}
+#headers circle {
+    fill: var(--pinColor, #233841);
+    stroke: #132633;
+    stroke-width: 1;
+}
+#headers circle[data-signal="low"] {
+    stroke: #94a9bc;
+    stroke-width: 1.5;
+}
+#headers path {
+    fill: none;
+    stroke: none;
+    pointer-events: none;
+}
+#headers .match + path {
+    stroke: #6dffcf;
+    stroke-width: 2.5;
+}
+#headers circle.chosen,
+#headers circle:hover {
+    stroke: white;
+    stroke-width: 3;
+}
+.pinLegend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    color: var(--sub);
+    font-size: 13px;
+    padding: 12px 0;
+    margin-top: 4px;
+    border-bottom: 1px solid var(--line);
+}
+.pinLegend span {
+    display: inline-flex;
+    gap: 7px;
+    align-items: center;
+}
+.pinLegend .matchMark,
+.pinLegend .focusMark {
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--mint);
+}
+.pinLegend .focusMark {
+    border-color: var(--fg);
+    border-radius: 50%;
+}
+.pinReadout {
+    margin-top: 12px;
+}
+#mapPin {
+    font: 13px var(--mono);
+    color: var(--fg);
+}
+#headers text {
+    fill: #c9e5e1;
+    font-size: 23px;
+    font-weight: 600;
+}
+#headers g:hover rect,
+#headers .active rect {
+    fill: #123958;
+    stroke: #96d1ff;
+    stroke-width: 4;
+}
+#headers .active text {
+    fill: #a6d7ff;
+}
+/* 整个组还包括接口名. 借用排针边框提示键盘焦点, 避免穿过相邻的标签. */
+#headers g:focus {
+    outline: none;
+}
+#headers g:focus-visible rect {
+    stroke: white;
+    stroke-width: 4;
+    stroke-dasharray: 9 4;
+}
+#focusPin {
+    margin: 18px 0 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+}
+#name {
+    font: 600 28px var(--mono);
+    color: var(--sky);
+}
+#level {
+    font-weight: 600;
+}
+.actions {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+.actions button {
+    padding-inline: 5px;
+}
+button.active {
+    border-color: var(--light-hairline, #71baff);
+    background: var(--light-hint, #193955);
+    color: var(--light-fg, #abd7ff);
+}
+.pulse {
+    margin: 16px 0 12px;
+    align-items: end;
+}
+.pulse label {
+    flex: 1;
+}
+#functions {
+    border-top: 1px solid var(--line);
+    margin-top: 16px;
+    padding-top: 14px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+#functions code {
+    display: inline-block;
+    font: 13px var(--mono);
+    color: var(--light-fg, #bad5e8);
+    background: var(--light-soft, #212e40);
+    border-radius: 5px;
+    padding: 3px 7px;
+}
+#search {
+    width: min(100%, 275px);
+    font: 14px system-ui;
+}
+#ports {
+    gap: 7px;
+}
+#ports button {
+    padding-inline: 12px;
+}
+#found {
+    gap: 6px;
+    margin-top: 12px;
+    max-height: 128px;
+    overflow: auto;
+}
+#found button {
+    font: 13px var(--mono);
+    height: 30px;
+}
+.pin-scroll {
+    overflow: auto;
+    margin-block: 18px;
+}
+#grid {
+    display: grid;
+    gap: 5px;
+    grid-template-columns: repeat(6, minmax(42px, 1fr));
+    min-width: min-content;
+}
+#grid.j10 {
+    grid-template-columns: repeat(25, minmax(40px, 1fr));
+    gap: 4px;
+}
+#grid button {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    height: 70px;
+    padding: 5px 0;
+    font: 13px var(--mono);
+    color: var(--light-fg, #cee0ec);
+    background: var(--light-field, #101822);
+    border-color: var(--line);
+}
+#grid small {
+    font: 12px var(--mono);
+}
+#grid i,
+.pinLegend i[data-signal] {
+    width: 10px;
+    height: 10px;
+    background: var(--pinColor);
+    border-radius: 50%;
+    display: inline-block;
+    box-shadow: 0 0 0 1px var(--light-hairline, #ffffff30);
+}
+#grid .fixed {
+    color: var(--light-muted, #8295ae);
+    background: var(--light-field, #121b26);
+}
+#grid .supply {
+    color: var(--light-warn, #efb479);
+}
+#grid .occupied {
+    color: var(--sky);
+}
+#grid .chosen,
+#grid button:hover {
+    background: var(--light-hint, #1b3b56);
+    border-color: var(--light-hairline, #94cfff);
+    color: var(--light-fg, white);
+}
+#grid .chosen small {
+    color: var(--sky);
+}
+#capacity {
+    width: 100%;
+    accent-color: var(--mint);
+    height: 12px;
+    display: block;
+    margin: 18px auto;
+}
+#stats {
+    gap: 10px 25px;
+}
+#stats b {
+    display: block;
+    color: var(--fg);
+    font: 600 17px var(--mono);
+    margin-top: 4px;
+}
+#sources {
+    margin: 20px auto 10px;
+    border-top: 1px solid var(--line);
+    padding-top: 16px;
+}
+#eraseLog {
+    color: var(--light-danger, #ffab9d);
+}
+#index {
+    width: 82px;
+}
+.archive {
+    margin: 18px -24px -20px;
+    overflow: auto;
+    max-height: 58vh;
+}
+.archive table {
+    min-width: 740px;
+    width: 100%;
+}
+.archive td,
+.archive th {
+    padding: 10px 16px;
+}
+.archive td:last-child {
+    white-space: normal;
+    line-height: 1.6;
+}
+#noEvents {
+    text-align: center;
+    padding: 60px 0;
+}
+.run {
+    grid-template-columns: 1fr 1fr;
+}
+.run section {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-height: 260px;
+}
+#sample {
+    width: auto;
+}
+#script {
+    border: 1px solid var(--light-hairline, #37465b);
+    border-radius: 8px;
+    background: var(--light-field, #0c131e);
+    color: var(--light-fg, #cce7ff);
+    white-space: pre;
+    resize: vertical;
+    padding: 14px;
+    width: 100%;
+    min-height: 280px;
+    height: 58vh;
+    font: 14px/1.65 var(--mono);
+    tab-size: 2;
+}
+details {
+    padding: 12px 0;
+    border-top: 1px solid var(--line);
+}
+summary {
+    cursor: pointer;
+}
+details p,
+pre {
+    margin-top: 12px;
+}
+pre {
+    max-height: 340px;
+    overflow: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    background: var(--light-field, #0e1724);
+    color: var(--light-fg, #c2d6ec);
+    padding: 14px;
+    font: 13px/1.6 var(--mono);
+    border-radius: 6px;
+}
+#results summary {
+    font: 14px/1.7 var(--mono);
+}
+@media (max-width: 900px) {
+    [data-page].panels,
+    .run {
+        grid-template-columns: 1fr;
+    }
+    section {
+        padding: 16px;
+    }
+    .archive {
+        margin: 16px -16px -16px;
+    }
+    #board {
+        max-height: 260px;
+    }
+    #grid {
+        gap: 4px;
+    }
+    #ports button {
+        font-size: 13px;
+        padding: 0 8px;
+    }
+}
+@media (max-width: 480px) {
+    .row {
+        gap: 8px;
+    }
+    .actions {
+        gap: 4px;
+    }
+    #duration {
+        padding: 0 5px;
+    }
+    .pulse button,
+    .wide button {
+        padding-inline: 8px;
+    }
+    #ports {
+        gap: 5px;
+    }
+    #search {
+        width: 100%;
+    }
+    #found {
+        max-height: 98px;
+    }
+    #grid button {
+        font-size: 12px;
+    }
+    .pinLegend {
+        gap: 9px 13px;
+        font-size: 12px;
+    }
+}
+#channels,
+.scopes {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#channels {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 18px 0;
+}
+#channels a {
+    padding: 16px;
+    border-radius: 10px;
+    background: var(--light-field, #0f1722);
+    border: 1px solid var(--line);
+    color: inherit;
+    text-decoration: none;
+    display: grid;
+    gap: 10px;
+}
+#channels a:hover {
+    border-color: var(--sky);
+}
+#channels .traffic {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    font: 600 15px var(--mono);
+}
+#liveHealth,
+#liveHeap,
+.scope p {
+    font-size: 13px;
+    color: var(--sub);
+}
+[data-page="live"] .row > a {
+    color: var(--sky);
+}
+.scope select {
+    width: auto;
+    max-width: 100%;
+}
+.scope .lines {
+    height: clamp(240px, 42vh, 550px);
+    margin: 16px -24px 12px;
+    padding: 8px 0;
+    overflow: auto;
+    background: var(--light-field, #0c131e);
+    border-block: 1px solid var(--line);
+}
+.scope .lines:empty:before {
+    content: "等待收发记录";
+    display: grid;
+    place-content: center;
+    height: 100%;
+    color: var(--sub);
+}
+.sample {
+    display: grid;
+    grid-template-columns: minmax(75px, auto) 22px 1fr;
+    gap: 10px;
+    font: 13px/1.6 var(--mono);
+    padding: 5px 16px;
+    border-bottom: 1px solid #202c3a;
+}
+.sample span {
+    color: var(--sub);
+}
+.sample code {
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+@media (max-width: 1060px) {
+    #channels {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media (max-width: 900px) {
+    .scope .lines {
+        margin-inline: -16px;
+    }
+}
+@media (max-width: 750px) {
+    .scopes {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    #channels a {
+        padding: 10px;
+        gap: 6px;
+    }
+    #channels .traffic {
+        font-size: 13px;
+        gap: 6px;
+    }
+    .scope select {
+        max-width: 48%;
+    }
+}
+
+.locator {
+    padding: 14px 20px;
+}
+.locator select {
+    width: auto;
+}
+.locator label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+}
+.locator h2 {
+    font-size: 16px;
+}
+#matches,
+#finderInfo,
+.matchKey {
+    font-size: 13px;
+    color: var(--sub);
+}
+#finderInfo:not(:empty) {
+    margin: 8px 0 0;
+}
+#finderInfo:empty {
+    display: none;
+}
+#found button {
+    height: auto;
+    min-height: 32px;
+    white-space: normal;
+    text-align: left;
+}
+#found .occupied {
+    color: var(--light-warn, #ffbd80);
+}
+#grid .match {
+    border-color: var(--mint);
+    box-shadow: inset 0 -3px var(--mint);
+}
+.matchKey::before {
+    content: "";
+    display: inline-block;
+    border: 2px solid var(--mint);
+    width: 9px;
+    height: 9px;
+    margin-right: 5px;
+}
+#events a {
+    color: var(--sky);
+}
+@media (max-width: 650px) {
+    .locator {
+        padding: 13px;
+    }
+    .locator h2 {
+        width: 100%;
+    }
+    .locator #search {
+        width: 100%;
+    }
+    .locator .row {
+        gap: 8px;
+    }
+}

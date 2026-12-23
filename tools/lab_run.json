@@ -1,0 +1,53 @@
+{
+  "Steps": [
+    { "Op": "lab.board", "Args": { "LED": 5 }, "Expect": { "LEDRead": 5 } },
+    { "Op": "lab.dac", "Args": { "Code": 1850 } },
+    { "Op": "lab.adc", "Args": { "Pins": ["P014", "P000"] } },
+    { "Op": "lab.scan" },
+    {
+      "Op": "lab.spi",
+      "Args": {
+        "Clock": "P102",
+        "MOSI": "P101",
+        "MISO": "P100",
+        "CS": "P103",
+        "Mode": 1,
+        "Data": "8000ff"
+      },
+      "Expect": { "Data": "80 00 FF" }
+    },
+    { "Op": "lab.pwm", "Args": { "Pin": "P101", "Duty": 250, "Hz": 1000 } },
+    { "Op": "lab.scope", "Args": { "Pins": ["P100"], "Hz": 100000, "Samples": 512 } },
+    { "Op": "lab.pwmOff", "Args": { "Pin": "P101" } },
+    {
+      "Op": "lab.scope",
+      "Args": { "Pins": ["P100"], "Hz": 100000, "Drive": "P101", "Pattern": "00101100110101" }
+    },
+    { "Op": "ttl.start", "Args": { "RXPin": "P100" } },
+    {
+      "Op": "lab.arm",
+      "Args": {
+        "Trigger": "ttl",
+        "RXPin": "P100",
+        "Prefix": "0102",
+        "Once": true,
+        "Actions": [
+          { "Op": "board", "LED": 6 },
+          { "Op": "gpio", "Pin": "P407", "Mode": "high", "DelayMS": 15 }
+        ]
+      }
+    },
+    { "Op": "ttl.send", "Args": { "RXPin": "P100", "Data": "010203" } },
+    { "Op": "lab.rule", "Expect": { "Completed": 1, "Error": 0 }, "TimeoutMS": 1000 },
+    { "Op": "gpio.get", "Args": { "Pin": "P003" }, "Expect": { "Level": true } },
+    { "Op": "lab.board", "Expect": { "LEDRead": 6 } }
+  ],
+  "Finally": [
+    { "Op": "lab.disarm" },
+    { "Op": "lab.pwmOff", "Args": { "Pin": "P101" } },
+    { "Op": "lab.dacOff" },
+    { "Op": "lab.board", "Args": { "LED": 0 } },
+    { "Op": "gpio.set", "Args": { "Pin": "P407", "Mode": "input" } },
+    { "Op": "ttl.stop", "Args": { "RXPin": "P100" } }
+  ]
+}

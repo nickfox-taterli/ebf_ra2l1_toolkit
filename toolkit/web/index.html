@@ -1,0 +1,914 @@
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>RA2L1 Toolkit · 工作台</title>
+        <link rel="icon" href="/chip.svg" />
+        <link rel="stylesheet" href="/style.css" />
+        <link rel="stylesheet" href="/link.css" />
+        <script defer src="/link.js"></script>
+        <link rel="stylesheet" href="/blocks.css" />
+        <script defer src="/blocks.js"></script>
+        <link rel="stylesheet" href="/lab.css" />
+        <script defer src="/analog.js"></script>
+        <script defer src="/instruments.js"></script>
+        <script defer src="/lab.js"></script>
+        <link rel="stylesheet" href="/theme.css" />
+        <script src="/theme.js"></script>
+    </head>
+    <body>
+        <header>
+            <div class="wrap row">
+                <img src="/chip.svg" alt="" />
+                <h1>
+                    RA2L1
+                    <span>Toolkit</span>
+                </h1>
+                <nav class="pages" aria-label="调试工具"></nav>
+                <div class="grow"></div>
+
+                <select id="transport" aria-label="连接方式" disabled></select>
+                <button id="settings">网络设置</button>
+                <button id="memory">内存</button>
+                <span id="link" class="led">连接中</span>
+                <button id="sync">刷新</button>
+            </div>
+        </header>
+        <dialog id="network" aria-label="网络设置"></dialog>
+        <main class="wrap lab">
+            <div id="note" role="status" hidden></div>
+            <div id="board" data-tool>
+                <div class="row title">
+                    <div>
+                        <p class="eyebrow">RENESAS · RA2L1</p>
+                        <h2>设备面板</h2>
+                    </div>
+                    <span class="grow"></span
+                    ><a class="jump" href="/bench.html#live">打开多路监视 →</a>
+                </div>
+                <div class="grid dash">
+                    <section class="span">
+                        <div class="row">
+                            <h3>芯片结温</h3>
+                            <small>TSN · 16 次均值</small><span class="grow"></span
+                            ><button id="pause">暂停</button>
+                        </div>
+                        <div class="row readout">
+                            <strong id="dieTemp">—</strong><span>°C</span><span class="grow"></span
+                            ><span id="counts">12 位 ADC</span>
+                        </div>
+                        <canvas id="trend" height="170" aria-label="最近 90 次结温估算"></canvas>
+                        <div class="row foot">
+                            <small>最近 90 点 · 出厂校准与典型斜率估算</small
+                            ><span class="grow"></span><a href="/#analog">多路测量 →</a>
+                        </div>
+                    </section>
+                    <section>
+                        <div class="row">
+                            <h3>板载 IO</h3>
+                            <span class="grow"></span><button id="dark">全部熄灭</button>
+                        </div>
+                        <div class="switches" id="lights">
+                            <button>红灯</button><button>蓝灯</button><button>绿灯</button>
+                        </div>
+                        <div class="row keys">
+                            <span>按键</span><span class="grow"></span><kbd>KEY1</kbd
+                            ><kbd>KEY2</kbd>
+                        </div>
+                        <div class="row">
+                            <h3>蜂鸣提醒</h3>
+                            <small id="ring"></small>
+                        </div>
+                        <div class="fields">
+                            <label
+                                >时长 · ms<input
+                                    id="duration"
+                                    type="number"
+                                    value="150"
+                                    min="1"
+                                    max="65534" /></label
+                            ><button id="beep" class="primary">鸣响</button
+                            ><button id="beepHold">持续鸣响</button><button id="mute">停止</button>
+                        </div>
+                    </section>
+                    <section class="span">
+                        <div class="row">
+                            <h3>通道与占用</h3>
+                            <span class="grow"></span><a href="/bench.html#pins">查看引脚图 →</a>
+                        </div>
+                        <div id="resources"></div>
+                    </section>
+                    <section>
+                        <div class="row">
+                            <h3>FreeRTOS 堆</h3>
+                            <span class="grow"></span><button id="memmore">详情</button>
+                        </div>
+                        <p class="readout"><strong id="free">—</strong> B 空闲</p>
+                        <progress id="heap"></progress>
+                        <p id="heapInfo"></p>
+                        <div class="foot row">
+                            <a href="/#profile">配置与运行记录 →</a><span class="grow"></span
+                            ><a href="/#files">ESP 文件 →</a>
+                        </div>
+                    </section>
+                </div>
+            </div>
+            <div id="analog" data-tool hidden>
+                <div class="row title">
+                    <h2>定时采集</h2>
+                    <small>12 位 · AVCC 参考</small>
+                </div>
+                <section class="wave adc-main">
+                    <div class="row">
+                        <h3>ADC 硬件扫描</h3>
+                        <small>GPT6 · ELC · DTC</small> <span class="grow"></span
+                        ><a id="adcLocate" target="_blank">在接线图中定位 ↗</a>
+                    </div>
+                    <div class="fields">
+                        <label class="pinChoice">信号输入<select id="adcPin"></select></label>
+                        <label
+                            >每路采样率 (Hz)<input
+                                id="adcRate"
+                                type="number"
+                                min="1"
+                                max="100000"
+                                value="5000"
+                        /></label>
+                        <label
+                            >每路点数 (0 录满)<input
+                                id="adcCount"
+                                type="number"
+                                min="0"
+                                value="1000"
+                        /></label>
+                        <label
+                            >AVCC 参考 (mV)<input
+                                id="adcRef"
+                                type="number"
+                                min="1800"
+                                max="5500"
+                                value="3300"
+                        /></label>
+                    </div>
+                    <div class="row" id="extraInputs"></div>
+                    <small id="adcWiring"></small>
+                    <div class="row">
+                        <button class="primary" id="adcGrab">抓取波形</button>
+                        <button id="adcWrite">记录到 Flash</button
+                        ><button id="adcHalt" disabled>停止记录</button> <span class="grow"></span
+                        ><a href="/bench.html#log">Flash 存档 →</a>
+                    </div>
+                    <div class="adcPlan">
+                        <div><small>采集时长</small><b id="adcTime"></b></div>
+                        <div><small>Flash 占用</small><b id="adcCost"></b></div>
+                        <div><small>平均写入需求</small><b id="adcSpeed"></b></div>
+                        <div><small>剩余容量可录</small><b id="adcLeft"></b></div>
+                    </div>
+                    <small id="adcLimits"></small>
+                    <div class="row">
+                        <b id="adcRunning"></b><span class="grow"></span>
+                        <label
+                            >读取存档块号<input type="number" value="0" min="0" id="adcBlock"
+                        /></label>
+                        <button id="adcLoad">读出波形</button
+                        ><button id="adcExport">导出所选会话 CSV</button
+                        ><button id="adcCancel" hidden>取消导出</button>
+                    </div>
+                    <div id="adcView" hidden>
+                        <canvas id="adcPlot" aria-label="定时采集波形"></canvas>
+                        <div class="row">
+                            <span id="adcInfo"></span><span class="grow"></span
+                            ><button id="adcCSV">导出波形 CSV</button>
+                        </div>
+                        <small id="adcCursor">移动指针查看采样点</small>
+                    </div>
+                </section>
+            </div>
+            <div id="trendADC" data-tool hidden>
+                <div class="row title">
+                    <h2>多路慢速</h2>
+                    <small>按间隔轮询 · 最近 90 组</small>
+                </div>
+                <section>
+                    <div class="fields">
+                        <label
+                            >轮询间隔<select id="slowPeriod">
+                                <option value="500">0.5 秒</option>
+                                <option value="1000">1 秒</option>
+                                <option value="2000">2 秒</option>
+                                <option value="5000">5 秒</option>
+                            </select></label
+                        >
+                        <label
+                            >AVCC 参考 (mV)<input
+                                id="slowRef"
+                                type="number"
+                                value="3300"
+                                min="1800"
+                                max="5500"
+                        /></label>
+                    </div>
+                    <div class="row">
+                        <h3>多路慢速趋势</h3>
+                        <span class="grow"></span><button id="once">单次</button
+                        ><button id="sample" class="primary">连续采样</button>
+                    </div>
+                    <div class="row checks" id="inputs"></div>
+                    <canvas id="analogWave" height="250"></canvas>
+                    <div id="values" class="row"></div>
+                    <div class="row foot">
+                        <small>最近 90 点 · 电压按上方 AVCC 换算</small><span class="grow"></span
+                        ><button id="csv">导出 CSV</button>
+                    </div>
+                </section>
+            </div>
+            <div id="dac" data-tool hidden>
+                <div class="row title">
+                    <h2>模拟输出</h2>
+                    <small>J10-39 · P014 · DA0</small>
+                </div>
+                <div class="grid">
+                    <section>
+                        <h3>DAC 电压输出</h3>
+                        <p>P014 · J10-39 · DA0</p>
+                        <div class="readout"><strong id="voltage"></strong> V</div>
+                        <input
+                            type="range"
+                            id="slider"
+                            min="0"
+                            max="4095"
+                            value="2048"
+                            aria-label="DAC 输出码"
+                        />
+                        <div class="fields">
+                            <label
+                                >输出码<input
+                                    id="code"
+                                    type="number"
+                                    min="0"
+                                    max="4095"
+                                    value="2048" /></label
+                            ><button id="drive" class="primary">输出</button
+                            ><button id="release">释放</button>
+                        </div>
+                        <p id="dacState"></p>
+                        <p class="foot">
+                            在定时采集或多路慢速中选 P014 即可回读。输出电压为理想值，3.3 V
+                            参考下建议在 0.35 至 2.83 V 范围内使用。
+                        </p>
+                    </section>
+                    <section class="span">
+                        <div class="row">
+                            <h3>DAC 循环波形</h3>
+                            <small>GPT9 + DTC · P014</small><span class="grow"></span
+                            ><b id="waveState" class="good"></b>
+                        </div>
+                        <div class="fields">
+                            <label
+                                >波形样例<select id="shape">
+                                    <option value="sine">正弦波</option>
+                                    <option value="triangle">三角波</option>
+                                    <option value="steps">阶梯波</option>
+                                    <option value="custom">自定义</option>
+                                </select></label
+                            >
+                            <label
+                                >更新速率 · 点/秒<input
+                                    id="sampleRate"
+                                    type="number"
+                                    min="1"
+                                    max="20000"
+                                    value="3200"
+                            /></label>
+                            <button id="wavePlay" class="primary">开始播放</button
+                            ><button id="waveEnd">停止并释放</button>
+                        </div>
+                        <label
+                            >单周期输出码 · 2 到 256 点 · 以空格或逗号分隔<textarea
+                                id="wavePoints"
+                                rows="3"
+                                spellcheck="false"
+                            ></textarea>
+                        </label>
+                        <small id="waveHint"></small>
+                    </section>
+                </div>
+            </div>
+            <div id="pwm" data-tool hidden>
+                <div class="row title">
+                    <h2>PWM 输出</h2>
+                    <a target="_blank" href="/bench.html?resource=PWM#pins">查找排针 ↗</a>
+                    <small>GPT 硬件计时</small>
+                </div>
+                <div class="grid">
+                    <section>
+                        <h3>输出设置</h3>
+                        <label>输出脚<select id="pwmPin"></select></label>
+                        <div class="fields">
+                            <label
+                                >频率 · Hz<input
+                                    id="freq"
+                                    type="number"
+                                    value="1000"
+                                    min="1"
+                                    max="1000000" /></label
+                            ><label
+                                >占空比 · %<input
+                                    id="ratio"
+                                    type="number"
+                                    min="0.1"
+                                    max="99.9"
+                                    step="0.1"
+                                    value="30"
+                            /></label>
+                        </div>
+                        <button id="addPWM">加入组合</button
+                        ><button id="startPwm" class="primary">启动或更新</button>
+                        <p>
+                            同一 GPT 的 A/B 同频，占空比独立。GPT0 留给 CAN，GPT6
+                            留给采样。停用后归还引脚。
+                        </p>
+                    </section>
+                    <section class="span">
+                        <div class="row">
+                            <h3>输出组合</h3>
+                            <span class="grow"></span><a href="/#scope">测频率和占空比 →</a>
+                        </div>
+                        <div id="pwmPlan"></div>
+                        <div class="row">
+                            <button id="syncPWM" class="primary">同步启动组合</button
+                            ><button id="clearPWM">清空组合</button
+                            ><button id="stopPWM">全部停止</button>
+                        </div>
+                        <h3>正在运行</h3>
+                        <div id="outputs"></div>
+                        <p>切换组合会重新启动涉及的定时器。其他通道继续运行。</p>
+                    </section>
+                </div>
+            </div>
+            <div id="scope" data-tool hidden>
+                <div class="row title">
+                    <h2>逻辑采集与时序</h2>
+                    <small>GPT6 + DTC</small>
+                </div>
+                <div class="grid">
+                    <section>
+                        <h3>采集设置</h3>
+                        <label>采样端口<select id="port"></select></label>
+                        <div class="row checks" id="channels"></div>
+                        <div class="fields">
+                            <label
+                                >采样率 · Hz<input
+                                    id="rate"
+                                    type="number"
+                                    value="100000"
+                                    min="100"
+                                    max="200000" /></label
+                            ><label
+                                >点数<input
+                                    id="length"
+                                    type="number"
+                                    min="2"
+                                    max="2048"
+                                    value="512"
+                            /></label>
+                        </div>
+                        <label>同步输出<select id="patternPin"></select></label>
+                        <label id="patternBlock" hidden
+                            >逐位输出 · 每拍一位<textarea id="scopeBits" rows="3">
+10110000111100001111</textarea
+                            >
+                        </label>
+                        <button id="acquire" class="primary">采集一次</button>
+                        <p id="cost"></p>
+                        <p>
+                            播放时第一个样本为初始电平，之后每一拍采回上一位。最后一位输出结束后释放驱动脚。
+                        </p>
+                    </section>
+                    <section class="span">
+                        <div class="row">
+                            <h3>数字波形</h3>
+                            <span class="grow"></span
+                            ><button id="scopeCSV" disabled>导出 CSV</button>
+                        </div>
+                        <div id="traceEmpty" class="empty">选择同一组的输入脚，采集一段波形。</div>
+                        <div id="traceView" hidden>
+                            <canvas id="trace"></canvas>
+                            <p id="traceLabel"></p>
+                            <div id="metrics"></div>
+                        </div>
+                        <p>根据完整周期估算频率、正脉宽和占空比。建议每周期采样至少 20 点。</p>
+                    </section>
+                </div>
+            </div>
+            <div id="i2c" data-tool hidden>
+                <div class="row title">
+                    <h2>I²C 主机</h2>
+                    <small>7 位地址 · 开漏</small>
+                </div>
+                <div class="grid">
+                    <section>
+                        <h3>排针接线</h3>
+                        <div id="wirePins" class="fields">
+                            <label>SCL<select id="scl"></select></label
+                            ><label>SDA<select id="sda"></select></label>
+                        </div>
+                        <button id="scan">扫描 0x08 – 0x77</button>
+                        <div class="row" id="addresses"></div>
+                        <p>
+                            外接总线需要上拉。U11 的 P408 和 P409 已有上拉，可作普通 IO，使用时与
+                            SCI3 互斥。
+                        </p>
+                    </section>
+                    <section class="span">
+                        <h3>寄存器读写</h3>
+                        <div class="fields">
+                            <label>地址 · HEX<input id="address" value="32" /></label
+                            ><label
+                                >读取字节数<input
+                                    id="read"
+                                    type="number"
+                                    min="0"
+                                    max="128"
+                                    value="16"
+                            /></label>
+                        </div>
+                        <label>发送 · HEX<textarea id="wireData" rows="3">00</textarea></label>
+                        <div class="row">
+                            <button id="transfer" class="primary">执行传输</button
+                            ><small>写后读使用重复起始</small>
+                        </div>
+                        <pre id="wireResult">等待传输</pre>
+                    </section>
+                </div>
+            </div>
+            <div id="spi" data-tool hidden>
+                <div class="row title">
+                    <h2>SPI 主机</h2>
+                    <small>软件时钟 · MSB 优先</small>
+                </div>
+                <div class="grid">
+                    <section>
+                        <div class="fields">
+                            <label>SCK<select id="clock"></select></label
+                            ><label>CS<select id="cs"></select></label>
+                        </div>
+                        <div class="fields">
+                            <label>MOSI<select id="mosi"></select></label
+                            ><label>MISO<select id="miso"></select></label>
+                        </div>
+                        <div class="fields">
+                            <label
+                                >模式<select id="mode">
+                                    <option>0</option>
+                                    <option>1</option>
+                                    <option>2</option>
+                                    <option>3</option>
+                                </select></label
+                            ><label
+                                >半周期延时 · µs<input
+                                    id="half"
+                                    type="number"
+                                    min="1"
+                                    max="40"
+                                    value="4"
+                            /></label>
+                        </div>
+                        <p>适合低速调试，中断会延长时钟周期。片选低有效，完成后释放引脚。</p>
+                    </section>
+                    <section class="span">
+                        <h3>全双工传输</h3>
+                        <label
+                            >发送 · HEX · 最多 256 字节<textarea id="spiTX" rows="4">
+00 01 02 03 55 AA 80 FF</textarea
+                            >
+                        </label>
+                        <button class="primary" id="exchange">收发</button>
+                        <pre id="spiRX">等待传输</pre>
+                    </section>
+                </div>
+            </div>
+            <div id="i2cSlave" data-tool hidden>
+                <div class="row title">
+                    <h2>I²C 从机</h2>
+                    <a target="_blank" href="/bench.html?resource=I2C#pins">查找排针 ↗</a>
+                    <small>PMOD2 · J11-3 P100 SCL · J11-2 P101 SDA · 需上拉至 3.3 V</small>
+                </div>
+                <div class="grid">
+                    <section>
+                        <h3>模拟器件</h3>
+                        <label
+                            >寄存器模板<select id="emulator">
+                                <option value="register">通用寄存器</option>
+                                <option value="pcf8574">PCF8574 · 8 位端口</option>
+                                <option value="lm75">LM75 · 温度</option>
+                                <option value="mpu6050">MPU6050 · 加速度</option>
+                                <option value="at24c02">AT24C02 · 256 B 存储</option>
+                            </select></label
+                        >
+                        <small id="deviceHint"></small>
+                        <label>7 位地址 · HEX<input id="slaveAddress" maxlength="2" /></label>
+                        <div id="tempArgs" hidden>
+                            <label
+                                >温度 · °C<input
+                                    type="number"
+                                    id="celsius"
+                                    min="-55"
+                                    max="125"
+                                    step="0.5"
+                                    value="25"
+                            /></label>
+                        </div>
+                        <div id="imuArgs" hidden>
+                            <label>加速度原始码 · X Y Z<input id="imu" value="0 0 16384" /></label>
+                        </div>
+                        <label class="row"
+                            ><input id="readOnlyBus" type="checkbox" />禁止总线修改寄存器</label
+                        >
+                        <details>
+                            <summary>初始数据</summary>
+                            <label
+                                >起始偏移 · HEX<input id="seedAt" value="00" maxlength="2"
+                            /></label>
+                            <label
+                                >覆盖模板内容 · HEX<textarea
+                                    id="seedData"
+                                    rows="3"
+                                    placeholder="可留空"
+                                ></textarea>
+                            </label>
+                        </details>
+                        <div class="row">
+                            <button id="i2cSlaveStart" class="primary">启动从机</button
+                            ><button id="i2cSlaveStop">停止</button>
+                        </div>
+                        <small id="i2cSlaveLock"></small>
+                    </section>
+                    <section class="span">
+                        <div class="row">
+                            <h3>寄存器映像</h3>
+                            <span class="grow"></span><button id="readRegs">读取全部</button>
+                        </div>
+                        <div id="i2cSlaveState"></div>
+                        <pre class="instrumentTable" id="regs">启动后可读取 256 字节映像</pre>
+                        <div class="fields">
+                            <label>偏移 · HEX<input id="regAt" value="10" maxlength="2" /></label
+                            ><label>数据 · HEX<input id="regData" value="AA 55" /></label>
+                        </div>
+                        <button id="patchRegs">写入寄存器</button>
+                        <small
+                            >仅模拟常用寄存器行为。映像保存在
+                            RAM，停止后释放。主机可在线改写只读区。</small
+                        >
+                    </section>
+                </div>
+            </div>
+            <div id="spiSlave" data-tool hidden>
+                <div class="row title">
+                    <h2>SPI 从机</h2>
+                    <a target="_blank" href="/bench.html?resource=SPI#pins">查找排针 ↗</a>
+                    <small
+                        >PMOD2 · J11-1 P103 CS · J11-2 P101 MOSI · J11-3 P100 MISO · J11-4 P102
+                        SCK</small
+                    >
+                </div>
+                <div class="grid">
+                    <section>
+                        <h3>循环回复</h3>
+                        <label
+                            >模式<select id="slaveMode">
+                                <option value="0">0 · CPOL 0 / CPHA 0</option>
+                                <option value="1" selected>1 · CPOL 0 / CPHA 1</option>
+                                <option value="2">2 · CPOL 1 / CPHA 0</option>
+                                <option value="3">3 · CPOL 1 / CPHA 1</option>
+                            </select></label
+                        >
+                        <small id="spiFrame"></small>
+                        <label
+                            >回复 · HEX · 1 到 128 字节<textarea id="slaveTx" rows="3">
+A5 65 83 21</textarea
+                            >
+                        </label>
+                        <div class="row">
+                            <button id="spiSlaveStart" class="primary">启动从机</button
+                            ><button id="spiSlaveStop">停止</button>
+                        </div>
+                        <small id="spiSlaveLock"></small>
+                    </section>
+                    <section class="span">
+                        <h3>接收监视</h3>
+                        <div id="spiSlaveState"></div>
+                        <pre id="slaveRx">等待主机时钟</pre>
+                        <small
+                            >8 位，MSB 优先，CS 低有效。启动时保持 CS
+                            为高。片选抬高后继续上次的回复位置。保留最近 128 字节。</small
+                        >
+                        <small
+                            >SPI0 与 W25Q32 共用。启动前先停记录，停止从机后再读写 Flash
+                            或升级。</small
+                        >
+                    </section>
+                </div>
+            </div>
+            <div id="pattern" data-tool hidden>
+                <div class="row title">
+                    <h2>数字时序发生器</h2>
+                    <small>GPT3 + DTC · 同一 PORT 同步更新</small>
+                </div>
+                <div class="grid">
+                    <section>
+                        <h3>输出引脚</h3>
+                        <label>端口组<select id="genBank"></select></label>
+                        <div class="row checks" id="genPins"></div>
+                        <label
+                            >步频 · Hz<input
+                                type="number"
+                                id="genHz"
+                                min="1"
+                                max="200000"
+                                value="4000"
+                        /></label>
+                        <label class="row"
+                            ><input id="genLoop" type="checkbox" checked />循环播放</label
+                        >
+                        <small
+                            >循环最多 256 步，单次最多 1000
+                            步。单次输出结束后保持末态，点击释放恢复输入。</small
+                        >
+                    </section>
+                    <section class="span">
+                        <div class="row">
+                            <h3>电平段</h3>
+                            <span class="grow"></span><button id="genExample">载入四路示例</button>
+                        </div>
+                        <small id="genOrder"></small>
+                        <div id="genSegments"></div>
+                        <div class="row">
+                            <button id="genAdd">＋ 添加一段</button><small id="genInfo"></small>
+                        </div>
+                        <canvas id="genPreview" aria-label="电平时序预览"></canvas>
+                        <div class="row">
+                            <button class="primary" id="patternStart">开始输出</button
+                            ><button id="patternStop">停止并释放</button>
+                        </div>
+                        <small id="patternState"></small>
+                    </section>
+                </div>
+            </div>
+            <div id="meter" data-tool hidden>
+                <div class="row title">
+                    <h2>频率与脉宽</h2>
+                    <a target="_blank" href="/bench.html?resource=METER#pins">查找排针 ↗</a>
+                    <small>GPT 输入捕获 · 上升沿到下一上升沿</small>
+                </div>
+                <div class="grid">
+                    <section>
+                        <h3>捕获设置</h3>
+                        <label>输入引脚<select id="meterPin"></select></label>
+                        <div class="fields">
+                            <label
+                                >时钟分频<select id="meterDivider">
+                                    <option>1</option>
+                                    <option>4</option>
+                                    <option>16</option>
+                                    <option>64</option>
+                                    <option>256</option>
+                                    <option>1024</option>
+                                </select></label
+                            >
+                            <label
+                                >周期数<input
+                                    type="number"
+                                    min="1"
+                                    max="1024"
+                                    id="meterCount"
+                                    value="16"
+                            /></label>
+                        </div>
+                        <small id="meterHint"></small>
+                        <div class="row">
+                            <button class="primary" id="meterStart">开始捕获</button
+                            ><button id="meterStop">释放</button>
+                        </div>
+                        <small
+                            >占用同一定时器的 A、B
+                            两个通道。慢信号可增大分频，窄脉冲可减小分频。完成后保留结果，释放后可重新采集。</small
+                        >
+                    </section>
+                    <section class="span">
+                        <h3>测量结果</h3>
+                        <div id="meterState"></div>
+                        <div id="meterMetrics"></div>
+                        <small
+                            >频率、脉宽和占空比取前 24
+                            个完整周期内的平均值。最短、最长周期统计全部样本。</small
+                        >
+                        <pre id="meterTicks" class="instrumentTable">等待边沿</pre>
+                    </section>
+                </div>
+            </div>
+            <div id="rule" data-tool hidden>
+                <div class="row title">
+                    <h2>板端规则</h2>
+                    <small>脱机触发 · 同时运行一条</small>
+                </div>
+                <div class="grid">
+                    <section class="span">
+                        <div class="row">
+                            <h3>规则编辑</h3>
+                            <span class="grow"></span
+                            ><select id="example" aria-label="选择规则示例">
+                                <option value="">载入示例</option>
+                            </select>
+                        </div>
+                        <div id="blocks"></div>
+                        <small
+                            >拖动编号或用 ↑ ↓
+                            排序。每个分支或循环要配一个结束块，最多四层。“跳出”只退出最内层循环。等待期间仍可点停止。</small
+                        >
+                        <details>
+                            <summary>高级编辑 · JSON</summary>
+                            <textarea
+                                id="program"
+                                rows="16"
+                                spellcheck="false"
+                                aria-label="规则 JSON"
+                            ></textarea>
+                        </details>
+                        <div class="row">
+                            <button class="primary" id="arm">部署并启动</button
+                            ><button id="stopRule">停止</button><span class="grow"></span
+                            ><button id="toESP">另存至 ESP</button>
+                        </div>
+                        <details>
+                            <summary>条件与动作格式</summary>
+                            <p>
+                                启动后立即执行一次用 start。其余触发支持 Interval 和
+                                Once。按键条件可选按下或松开，ADC
+                                阈值包含等于。限时等待超时将停止规则，无限等待可手动停止。
+                            </p>
+                            <p>
+                                等待可选 CAN、485、TTL 或组合条件。只看进入等待后新收到的包，偏移从
+                                0 起算，掩码按位比较。串口按单包匹配，不跨包拼接。
+                            </p>
+                            <p>
+                                每步可设执行前等待。通信前先启动对应端口。规则退出时会关闭规则开启的持续鸣响，其他输出保持原状态。载入「持续鸣响，按
+                                KEY2 停止」可直接试用。
+                            </p>
+                        </details>
+                    </section>
+                    <div class="column">
+                        <section>
+                            <h3>执行状态</h3>
+                            <div id="ruleState"></div>
+                        </section>
+                        <section>
+                            <h3>Data Flash · 4 个规则位</h3>
+                            <p>只保存编译后的动作，复位后可直接启动。源文件请保存在 ESP 或本机。</p>
+                            <div id="presets"></div>
+                            <div class="fields">
+                                <label>槽位<select id="ruleSlot"></select></label
+                                ><label>名称<input id="ruleName" value="调试规则" /></label
+                                ><button id="writeRule">保存</button>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </div>
+            <div id="profile" data-tool hidden>
+                <div class="row title">
+                    <h2>配置与运行记录</h2>
+                    <small>AT24C02C · 双份校验</small>
+                </div>
+                <div class="grid">
+                    <section>
+                        <h3>记住当前配置</h3>
+                        <div id="keep"></div>
+                        <p>
+                            复位后只恢复勾选的指示灯。CAN、RS-485 和 TTL
+                            默认关闭，点「立即加载」才启动保存的通道，串口仅恢复普通收发。
+                        </p>
+                        <button id="saveProfile" class="primary">保存到 EEPROM</button>
+                    </section>
+                    <section class="span">
+                        <div class="row">
+                            <h3>已保存的配置</h3>
+                            <span class="grow"></span><small id="version"></small>
+                        </div>
+                        <div id="saved"></div>
+                        <div class="row">
+                            <button id="restore">立即加载</button
+                            ><button id="clear">清除配置</button>
+                        </div>
+                        <p id="boot"></p>
+                        <p>立即加载前先停止对应通道。清除配置不停止当前任务。</p>
+                    </section>
+                    <section>
+                        <h3>运行快照</h3>
+                        <b id="bootCount"></b>
+                        <div class="fields">
+                            <label
+                                >间隔 / 分钟 · 0 关闭<input
+                                    id="minutes"
+                                    type="number"
+                                    required
+                                    min="0"
+                                    max="1440"
+                                    value="0" /></label
+                            ><button id="setMinutes">保存间隔</button>
+                        </div>
+                        <p id="historyNote"></p>
+                        <button id="checkpoint" class="primary">保存当前快照</button>
+                    </section>
+                    <section class="span">
+                        <div class="row">
+                            <h3>Data Flash · 最近快照</h3>
+                            <small id="historyCount"></small><span class="grow"></span
+                            ><button id="loadHistory">刷新</button
+                            ><button id="clearHistory">清空快照</button>
+                        </div>
+                        <div class="scroll-history">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>来源</th>
+                                        <th>启动</th>
+                                        <th>运行 s</th>
+                                        <th>空闲 / 最低 B</th>
+                                        <th>CAN 收 / 发</th>
+                                        <th>485 收 / 发</th>
+                                        <th>TTL 收 / 发</th>
+                                        <th>丢失 CAN / 串口</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="historyRows"></tbody>
+                            </table>
+                        </div>
+                        <p>
+                            CAN 按帧，串口按字节，丢失按事件统计。端口重新启动时计数重置。TTL
+                            合计当前开启的通道。写满后每次淘汰最早的 16 条。
+                        </p>
+                    </section>
+                </div>
+            </div>
+            <div id="files" data-tool hidden>
+                <div class="row title">
+                    <h2>ESP 文件</h2>
+                    <small>user_data · 3 MiB</small>
+                </div>
+                <div class="grid">
+                    <section>
+                        <h3>文件目录</h3>
+                        <p id="fileStat">正在读取目录…</p>
+                        <div class="row">
+                            <button id="directory">刷新目录</button
+                            ><button id="newFile">新建</button>
+                        </div>
+                        <input
+                            type="search"
+                            id="fileFilter"
+                            aria-label="筛选文件"
+                            placeholder="搜索路径或文件名"
+                        />
+                        <div id="listing"></div>
+                    </section>
+                    <section class="span">
+                        <div class="row">
+                            <h3>文件内容</h3>
+                            <span class="grow"></span><input id="pick" type="file" hidden /><button
+                                id="import"
+                            >
+                                导入本地文件</button
+                            ><button id="download">下载</button>
+                        </div>
+                        <div class="fields">
+                            <label
+                                >相对路径<input
+                                    id="fileName"
+                                    value="test.json"
+                                    placeholder="rules/demo.json" /></label
+                            ><button id="load">读取</button><button id="rename">移动或改名</button>
+                        </div>
+                        <textarea
+                            id="text"
+                            rows="12"
+                            aria-label="文件正文"
+                            spellcheck="false"
+                        ></textarea>
+                        <p id="fileNote">使用 / 分隔目录，覆盖时需留出新文件的空间。</p>
+                        <div class="row">
+                            <button id="upload" class="primary">保存文件</button
+                            ><button id="openEditor">送至编辑器</button><span class="grow"></span
+                            ><button id="delete">删除文件</button>
+                        </div>
+                        <p>
+                            适合配置、流程、协议和二进制数据。传输会占用 WiFi
+                            模组，建议避开高速采集。
+                        </p>
+                    </section>
+                </div>
+            </div>
+        </main>
+    </body>
+</html>

@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>RA2L1 Toolkit · 波形仪器</title>
+        <link rel="icon" href="/chip.svg" />
+        <link rel="stylesheet" href="/style.css" />
+        <link rel="stylesheet" href="/link.css" />
+        <script defer src="/link.js"></script>
+        <link rel="stylesheet" href="/theme.css" />
+        <script src="/theme.js"></script>
+        <link rel="stylesheet" href="/studio.css" />
+        <script defer src="/plot.js"></script>
+        <script defer src="/archive.js"></script>
+        <script defer src="/studio.js"></script>
+    </head>
+    <body>
+        <header>
+            <div class="wrap row">
+                <img src="/chip.svg" alt="" />
+                <h1>
+                    RA2L1
+                    <span>Toolkit</span>
+                </h1>
+                <nav class="pages" aria-label="调试工具"></nav>
+                <div class="grow"></div>
+
+                <select id="transport" aria-label="连接方式" disabled></select>
+                <button id="settings">网络设置</button>
+                <button id="memory">内存</button>
+                <span id="link" class="led">连接中</span>
+                <button id="sync">刷新</button>
+            </div>
+        </header>
+        <dialog id="network" aria-label="网络设置"></dialog>
+        <main class="wrap studio" id="studio">
+            <div class="row controls">
+                <h2 id="title">示波器</h2>
+                <span class="pill" id="state">已停止</span><span class="grow"></span>
+                <button class="primary" id="run" disabled>▶ 运行</button>
+                <button id="single" disabled>单次</button>
+                <button id="stop" disabled>停止</button>
+                <button id="auto" disabled>自动设置</button>
+                <a id="modeLink" class="digital jump" href="/studio.html?mode=logic&amp;flash=1"
+                    >Flash 长记录 →</a
+                >
+                <button id="full">全屏</button>
+            </div>
+            <div id="message" role="status" hidden></div>
+            <div class="studio-grid">
+                <div class="left">
+                    <section id="browse" class="measure" hidden>
+                        <div class="row">
+                            <h3>读取记录</h3>
+                            <a id="wavePins" class="jump" target="_blank" hidden>回读接线 ↗</a>
+                            <select id="sessions" aria-label="选择逻辑记录"></select>
+                            <button id="older" hidden>更早</button>
+                            <button id="listRefresh">刷新列表</button>
+                        </div>
+                        <div class="row seek">
+                            <label
+                                >从第几秒开始<input
+                                    type="number"
+                                    min="0"
+                                    step="any"
+                                    id="seekTime"
+                                    value="0"
+                            /></label>
+                            <label
+                                >读取点数<input
+                                    id="readCount"
+                                    min="1"
+                                    max="16384"
+                                    type="number"
+                                    value="4096"
+                            /></label>
+                            <button id="backPage">上一段</button>
+                            <button id="loadPage" class="primary">读入波形</button>
+                            <button id="nextPage">下一段</button>
+                            <button id="cancelPage" hidden>取消</button>
+                        </div>
+                        <input
+                            id="seek"
+                            type="range"
+                            min="0"
+                            max="1"
+                            value="0"
+                            aria-label="在整个记录中定位"
+                        />
+                        <small id="seekHint">正在查找记录…</small>
+                    </section>
+                    <section class="screen">
+                        <div class="row strip">
+                            <button id="timeTab" aria-pressed="true">时域</button
+                            ><button class="analog" id="fftTab">频谱</button>
+                            <span class="grow"></span>
+                            <button id="zoomIn" title="缩短时间范围">＋</button
+                            ><button id="zoomOut" title="扩大时间范围">−</button
+                            ><button id="fit">全幅</button>
+                            <label class="inline"
+                                ><input id="shade" type="checkbox" checked />深色波形</label
+                            >
+                        </div>
+                        <div id="plot">
+                            <canvas
+                                id="screen"
+                                aria-label="波形，滚轮缩放，拖动平移或移动游标"
+                            ></canvas>
+                            <div id="placeholder">
+                                <strong id="emptyTitle">等待采集</strong
+                                ><span id="emptyHint">选择接线后点击「单次」或「运行」</span>
+                            </div>
+                        </div>
+                        <div class="row strip meta">
+                            <b id="timebase">— / 格</b><span id="actual">尚无数据</span
+                            ><span class="grow"></span><span id="refresh"></span>
+                        </div>
+                    </section>
+                    <div class="row cursor">
+                        <label class="inline"
+                            ><input type="checkbox" id="cursors" checked />双游标</label
+                        >
+                        <label
+                            >A <input type="range" id="cursorA" min="0" max="1000" value="250"
+                        /></label>
+                        <label
+                            >B <input type="range" id="cursorB" min="0" max="1000" value="750"
+                        /></label>
+                        <button id="resetCursors">居中</button>
+                    </div>
+                    <div class="metrics" id="cursorValues"></div>
+                    <section class="measure">
+                        <div class="row">
+                            <h3>自动测量</h3>
+                            <span class="grow"></span><button id="csv" disabled>CSV</button
+                            ><button class="digital" id="vcd" disabled>VCD</button>
+                        </div>
+                        <div id="stats" class="scroll"><p>采集后显示各通道测量值</p></div>
+                    </section>
+                    <section class="digital measure">
+                        <div class="row">
+                            <h3>协议与脉冲</h3>
+                            <span class="grow"></span><small id="summary"></small>
+                        </div>
+                        <div class="row pulse">
+                            <select id="pulsePin" aria-label="搜索通道"></select
+                            ><select id="pulseLevel" aria-label="搜索电平">
+                                <option value="">任意电平</option>
+                                <option value="1">高电平</option>
+                                <option value="0">低电平</option>
+                            </select>
+                            <input
+                                id="minUS"
+                                type="number"
+                                min="0"
+                                placeholder="最短 µs"
+                                aria-label="最短脉宽"
+                            />
+                            <input
+                                id="maxUS"
+                                type="number"
+                                min="0"
+                                placeholder="最长 µs"
+                                aria-label="最长脉宽"
+                            />
+                            <button id="search">搜索</button
+                            ><button id="showDecoded">解码结果</button>
+                        </div>
+                        <div id="symbols" class="row"></div>
+                    </section>
+                </div>
+                <aside>
+                    <section id="storage" hidden>
+                        <div class="row">
+                            <h3>板端长记录</h3>
+                            <span class="grow"></span
+                            ><a class="jump" href="/bench.html#log" target="_blank"
+                                >管理 Flash ↗</a
+                            >
+                        </div>
+                        <div class="pair" id="rateBank">
+                            <label
+                                >采样率 · Hz<input
+                                    type="number"
+                                    id="logHz"
+                                    min="1"
+                                    max="5000"
+                                    value="100"
+                            /></label>
+                        </div>
+                        <div class="pair">
+                            <label
+                                >记录长度<input
+                                    id="logLength"
+                                    type="number"
+                                    min="0"
+                                    step="any"
+                                    value="0"
+                            /></label>
+                            <label
+                                >单位<select id="logUnit">
+                                    <option value="1">秒</option>
+                                    <option value="60">分钟</option>
+                                    <option value="3600">小时</option>
+                                    <option value="0">每路点数</option>
+                                </select></label
+                            >
+                        </div>
+                        <label
+                            >目标写入间隔<select id="flush">
+                                <option value="0">按容量装满一块</option>
+                                <option value="1">约 1 秒</option>
+                                <option value="10">约 10 秒</option>
+                                <option value="60" selected>约 1 分钟</option>
+                                <option value="300">约 5 分钟</option>
+                            </select></label
+                        >
+                        <small id="logPlan"></small>
+                        <div class="row">
+                            <button class="primary" id="beginLog" disabled>开始记录</button
+                            ><button id="endLog" disabled>停止并保存</button>
+                        </div>
+                        <progress id="writeProgress" max="1" value="0"></progress>
+                        <div id="logNow" role="status"></div>
+                        <small
+                            >长度填 0
+                            录到写满。关网页不影响记录，断电会丢失未提交的数据。与快速采集、ADC
+                            记录和总线记录互斥。</small
+                        >
+                    </section>
+                    <section>
+                        <div class="row">
+                            <h3>采样设置</h3>
+                            <span class="grow"></span
+                            ><a id="locate" class="jump" target="_blank" href="/bench.html#pins"
+                                >查看接线 ↗</a
+                            >
+                        </div>
+                        <div class="pair">
+                            <label
+                                >采样率 · Hz<input
+                                    id="rate"
+                                    type="number"
+                                    min="100"
+                                    value="20000" /></label
+                            ><label
+                                >每路点数<input id="count" type="number" min="2" value="1024"
+                            /></label>
+                        </div>
+                        <div class="pair">
+                            <label class="analog"
+                                >参考电压 · mV<input
+                                    id="ref"
+                                    type="number"
+                                    min="1800"
+                                    max="5500"
+                                    value="3300"
+                            /></label>
+                            <label class="digital">端口组<select id="bank"></select></label>
+                            <label
+                                >时间 · 每格<select id="division">
+                                    <option value="0">全幅</option>
+                                </select></label
+                            >
+                        </div>
+                        <label class="inline"
+                            ><input type="checkbox" id="adaptive" />按时基自动选采样率</label
+                        >
+                        <small id="plan"></small><small id="budget"></small>
+                    </section>
+                    <section>
+                        <div class="row">
+                            <h3>通道</h3>
+                            <span class="grow"></span><button id="add">＋ 添加</button>
+                        </div>
+                        <small class="analog">每格电压与中心电压分别设置，向上为正。</small>
+                        <div id="lanes"></div>
+                        <div class="row analog">
+                            <label class="inline"><input type="checkbox" id="persist" />余辉</label
+                            ><button id="hold">叠加参考</button><button id="clearRef">清除</button>
+                        </div>
+                    </section>
+                    <section>
+                        <h3>触发</h3>
+                        <div class="pair">
+                            <label
+                                >方式<select id="trigger">
+                                    <option value="">自由采集</option>
+                                    <option value="rising">上升沿</option>
+                                    <option value="falling">下降沿</option>
+                                    <option value="high">高电平</option>
+                                    <option value="low">低电平</option>
+                                </select></label
+                            ><label>触发源<select id="source"></select></label>
+                        </div>
+                        <div id="triggerOptions" hidden>
+                            <label class="analog"
+                                >阈值 · mV<input id="threshold" type="number" min="0" value="1650"
+                            /></label>
+                            <label id="match" hidden
+                                >通道顺序 · 0 / 1 / X<input id="levels" value="10" maxlength="16"
+                            /></label>
+                            <div class="pair">
+                                <label
+                                    >预触发 · %<input
+                                        id="pre"
+                                        type="number"
+                                        min="0"
+                                        max="99"
+                                        value="25" /></label
+                                ><label
+                                    >超时 · ms<input
+                                        id="timeout"
+                                        type="number"
+                                        min="1"
+                                        max="10000"
+                                        value="800"
+                                /></label>
+                            </div>
+                        </div>
+                    </section>
+                    <section class="digital">
+                        <h3>协议解码</h3>
+                        <div class="pair">
+                            <label
+                                >协议<select id="decode">
+                                    <option value="">关闭</option>
+                                    <option value="uart">UART 8N1</option>
+                                    <option value="i2c">I²C</option>
+                                    <option value="spi">SPI</option>
+                                </select></label
+                            >
+                            <label id="uartArgs"
+                                >波特率<input id="baud" type="number" min="0" value="0"
+                            /></label>
+                            <label id="spiArgs"
+                                >模式<select id="mode">
+                                    <option>0</option>
+                                    <option>1</option>
+                                    <option>2</option>
+                                    <option>3</option>
+                                </select></label
+                            >
+                        </div>
+                        <small id="wiring"></small>
+                    </section>
+                    <small id="shortHelp"
+                        >运行时逐帧采集，帧间有传输间隔。配置自动保存在本机，重新打开不会自行启动。</small
+                    >
+                </aside>
+            </div>
+        </main>
+    </body>
+</html>
