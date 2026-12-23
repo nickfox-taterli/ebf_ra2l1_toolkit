@@ -29,7 +29,7 @@ type labArgs struct {
 	FlushSeconds                      uint16
 	Analyze, VCD                      bool
 	Baud                              uint32
-	Decode                            string
+	Decode, UARTFormat                string
 	TriggerPin, Levels                string
 	PreTrigger, TimeoutMS             uint16
 	Device                            string

@@ -138,7 +138,7 @@ func (b board) capabilities(ctx context.Context) (any, error) {
 			"Parameters": []string{
 				"Pin", "Pins", "Hz", "Samples", "ReferenceMV", "Trigger", "TriggerPin",
 				"Threshold", "PreTrigger", "TimeoutMS", "Levels", "Analyze", "Decode",
-				"Baud", "Mode", "VCD", "Drive", "Pattern",
+				"Baud", "UARTFormat", "Mode", "VCD", "Drive", "Pattern",
 			},
 		},
 		"Operations": []string{

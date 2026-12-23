@@ -126,62 +126,8 @@ func decodeBus(a labArgs, bits []string, rate int) object {
 		values = append(values, symbol{start, end, txt, failed})
 	}
 	switch a.Decode {
-	case "uart":
-		// 以最短完整脉冲估算码元时间. 没有单比特脉冲时请手动指定波特率.
-		baud := int(a.Baud)
-		if baud == 0 {
-			last, run := -1, n
-			for i := 1; i < n; i++ {
-				if bits[0][i] != bits[0][i-1] {
-					if last >= 0 {
-						run = min(run, i-last)
-					}
-					last = i
-				}
-			}
-			if run == n || run < 4 {
-				result["Warning"] = "无法估计波特率，请提高采样率或手动指定"
-				break
-			}
-			for _, b := range []int{300, 600, 1200, 2400, 4800, 9600, 14400, 19200, 28800, 38400, 57600, 115200} {
-				if abs := math.Abs(float64(rate)/float64(b) - float64(run)); abs < 1.1 {
-					baud = b
-					break
-				}
-			}
-			if baud == 0 {
-				baud = rate / run
-			}
-			result["Estimated"] = true
-		}
-		result["Baud"] = baud
-		if baud < 1 || baud > rate/4 {
-			result["Warning"] = "每位至少需要 4 个采样点"
-			break
-		}
-		for i := 1; i < n; i++ {
-			if bits[0][i-1:i+1] != "10" {
-				continue
-			}
-			at := func(k int) int { return i + int(math.Floor((float64(k)+.5)*float64(rate)/float64(baud))) }
-			if at(9) >= n {
-				break
-			}
-			if sample(0, at(0)) != 0 {
-				continue
-			}
-			value := 0
-			for k := 0; k < 8; k++ {
-				value |= sample(0, at(k+1)) << k
-			}
-			bad := sample(0, at(9)) != 1
-			txt := fmt.Sprintf("%02X", value)
-			if bad {
-				txt += " 停止位错误"
-			}
-			emit(i, at(9), txt, bad)
-			i = at(9)
-		}
+	case "uart", "modbus":
+		values = decodeUART(a, bits[0], rate, result)
 	case "nec":
 		if rate < 5000 {
 			result["Warning"] = "NEC 至少需要 5 kS/s"
@@ -273,12 +219,18 @@ func decodeBus(a labArgs, bits []string, rate int) object {
 	return result
 }
 
-var decoders = []string{"uart", "i2c", "spi", "ps2", "nec", "dht11", "dht22"}
+var decoders = []string{"uart", "i2c", "spi", "modbus", "ps2", "nec", "dht11", "dht22"}
 
 func (a labArgs) validateDecode() error {
 	switch a.Decode {
-	case "", "uart", "nec", "dht11", "dht22":
+	case "", "nec", "dht11", "dht22":
 		return nil
+	case "uart", "modbus":
+		switch a.UARTFormat {
+		case "", "8N1", "8N2", "8E1", "8O1":
+			return nil
+		}
+		return errors.New("串口格式支持 8N1、8N2、8E1、8O1")
 	case "spi", "i2c", "ps2":
 		if len(a.Pins) < 2 {
 			return errors.New("请依次选择时钟线和数据线")
